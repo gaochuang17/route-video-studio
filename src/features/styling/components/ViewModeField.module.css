@@ -1,0 +1,16 @@
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 27px;
+  color: var(--ink-muted);
+}
+
+.swatch svg {
+  width: 52px;
+  height: 24px;
+}
+
+.selected .swatch {
+  color: var(--ink);
+}

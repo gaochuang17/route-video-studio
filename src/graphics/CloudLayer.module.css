@@ -1,0 +1,52 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-cloud);
+  overflow: hidden;
+  contain: layout paint style;
+  pointer-events: none;
+}
+
+.body {
+  position: absolute;
+}
+
+.groundShadow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 18, 28, 0.24) 0%,
+    rgba(10, 18, 28, 0.10) 42%,
+    rgba(10, 18, 28, 0.03) 68%,
+    rgba(10, 18, 28, 0) 88%
+  );
+  opacity: 0.16;
+}
+
+:global(.preview-stage[data-atmosphere="night"]) .layer {
+  opacity: 0.42;
+  filter: saturate(0.48) brightness(0.74);
+}
+
+:global(.preview-stage[data-atmosphere="paper"]) .layer {
+  opacity: 0.56;
+  filter: saturate(0.72) sepia(0.08);
+}
+
+:global(.preview-stage[data-atmosphere="slate"]) .layer {
+  opacity: 0.6;
+  filter: grayscale(0.48) contrast(1.04);
+}
+
+:global(.preview-stage[data-basemap-kind="vector"][data-atmosphere="night"]) .layer {
+  opacity: 0.28;
+}
+
+:global(.preview-stage[data-basemap-kind="vector"][data-atmosphere="paper"]) .layer {
+  opacity: 0.44;
+}
+
+:global(.preview-stage[data-basemap-kind="vector"][data-atmosphere="slate"]) .layer {
+  opacity: 0.42;
+}

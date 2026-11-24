@@ -1,0 +1,112 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: var(--control-width);
+}
+
+@media (max-width: 820px) {
+  .controls {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .progressTrack {
+    flex: 1 1 170px;
+    min-width: 170px;
+  }
+
+  .timeLabel {
+    flex: 1 0 108px;
+  }
+}
+
+.controls :global(.iconButton) {
+  border-color: rgba(243, 245, 242, 0.2);
+  background: rgba(22, 28, 25, 0.82);
+  color: var(--ink-on-dark);
+}
+
+.controls :global(.iconButton:hover:not(:disabled)) {
+  border-color: rgba(243, 245, 242, 0.42);
+  background: var(--pine-soft);
+  color: var(--paper-bright);
+}
+
+.zoomGroup {
+  display: flex;
+  gap: 4px;
+}
+
+.progressTrack {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  cursor: pointer;
+}
+
+.progressTrack::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(243, 245, 242, 0.22);
+}
+
+.progressFill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--signal);
+}
+
+.progressFill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 13px;
+  height: 13px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(243, 245, 242, 0.42);
+  border-radius: 50%;
+  background: var(--paper-bright);
+  box-shadow: var(--shadow-control);
+}
+
+.timeLabel {
+  min-width: 108px;
+  color: var(--ink-on-dark-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.exportTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid rgba(243, 245, 242, 0.2);
+  border-radius: var(--radius-control);
+  background: rgba(22, 28, 25, 0.82);
+  color: var(--ink-on-dark);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.exportTrigger:hover:not(:disabled) {
+  border-color: var(--paper-bright);
+  background: var(--paper-bright);
+  color: var(--ink);
+}

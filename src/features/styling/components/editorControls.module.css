@@ -1,0 +1,114 @@
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.control {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.control select {
+  height: 32px;
+  background-color: var(--paper-bright);
+}
+
+.control input[type="color"] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 2px;
+  appearance: none;
+  background: var(--paper-bright);
+  border: var(--border-hairline);
+  border-radius: var(--radius-control);
+}
+
+.control input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.control input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: calc(var(--radius-control) - 2px);
+}
+
+.control input[type="color"]::-moz-color-swatch {
+  border: none;
+  border-radius: calc(var(--radius-control) - 2px);
+}
+
+.control input:disabled,
+.control select:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.toggle:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.toggle input[type="checkbox"] {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  min-width: 38px;
+  margin: 0;
+  padding: 0;
+  border: var(--border-record);
+  border-radius: 999px;
+  appearance: none;
+  background: var(--paper-muted);
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.toggle input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--ink-muted);
+  border-radius: 50%;
+  background: var(--chalk);
+  transform: translateX(0);
+  transition: transform var(--motion-fast);
+}
+
+.toggle input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.toggle input:checked::before {
+  border-color: var(--ink);
+  transform: translateX(17px);
+}
+
+.toggle input:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.span2 {
+  grid-column: 1 / -1;
+}

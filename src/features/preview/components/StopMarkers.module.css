@@ -1,0 +1,29 @@
+.marker {
+  position: absolute;
+  z-index: var(--layer-marker);
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-color: #000000;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 8px rgba(22, 38, 16, 0.28);
+  pointer-events: none;
+}
+
+.marker::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40.625%;
+  height: 40.625%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #000000;
+}
+
+.shape {
+  position: absolute;
+  z-index: var(--layer-marker);
+  pointer-events: none;
+}

@@ -1,0 +1,44 @@
+.label {
+  position: relative;
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  will-change: transform;
+}
+
+.bubble {
+  color: #ffffff;
+}
+
+.plate {
+  color: #141c18;
+  font-weight: 700;
+}
+
+.numbered {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52em;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.66em;
+  height: 1.66em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0.42em;
+  background: #ffffff;
+  color: #141c18;
+  font-size: 0.76em;
+  font-weight: 760;
+  line-height: 1;
+}
+
+.tail {
+  position: absolute;
+  width: 0;
+  height: 0;
+}

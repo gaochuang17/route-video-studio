@@ -1,0 +1,42 @@
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(243, 245, 242, 0.18);
+  border-radius: var(--radius-control);
+  background: rgba(20, 28, 24, 0.82);
+  color: var(--ink-on-dark);
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.iconButton:hover:not(:disabled) {
+  border-color: rgba(243, 245, 242, 0.42);
+  background: var(--pine-soft);
+  color: var(--paper-bright);
+}
+
+.iconButton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.instrument {
+  border-color: rgba(243, 245, 242, 0.2);
+}
+
+.instrument:hover:not(:disabled) {
+  border-color: rgba(243, 245, 242, 0.42);
+  background: var(--pine-soft);
+  color: var(--paper-bright);
+}
+

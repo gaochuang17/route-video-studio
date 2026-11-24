@@ -1,0 +1,6 @@
+.glyph {
+  display: block;
+  width: 20px;
+  height: 36px;
+  color: var(--ink-muted);
+}

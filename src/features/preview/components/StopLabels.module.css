@@ -1,0 +1,6 @@
+.wrap {
+  position: absolute;
+  z-index: var(--layer-label);
+  white-space: nowrap;
+  pointer-events: none;
+}

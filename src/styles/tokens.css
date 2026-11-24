@@ -1,0 +1,95 @@
+/* Design tokens: cool drafting surface with survey-green accents */
+:root {
+  color-scheme: light;
+
+  /* Paper and workbench surfaces */
+  --paper: #f5f6f4;
+  --paper-bright: #fcfdfc;
+  --paper-muted: #edf0ec;
+  --paper-edge: rgba(22, 28, 25, 0.1);
+  --paper-edge-strong: rgba(22, 28, 25, 0.2);
+
+  /* Dark instrument and map surfaces */
+  --pine: #1f2422;
+  --pine-deep: #161a18;
+  --pine-soft: #2a302d;
+  --viewport: #121614;
+
+  /* Cartographic accents */
+  --signal: #2e6a56;
+  --signal-strong: #245343;
+  --clay: #b4543b;
+  --chalk: #f7f9f6;
+
+  /* Text */
+  --ink: #171c19;
+  --ink-muted: #66706a;
+  --ink-on-dark: #f3f5f2;
+  --ink-on-dark-muted: rgba(243, 245, 242, 0.68);
+
+  /* Typography */
+  --font-display: "Avenir Next", "Futura", "Songti SC", "Noto Serif SC", serif;
+  --font-body: "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-data: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Menlo", "Consolas", monospace;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.82rem;
+  --text-md: 0.92rem;
+  --text-lg: 1.08rem;
+  --text-xl: 1.32rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 650;
+  --weight-display: 700;
+
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 26px;
+  --space-7: 36px;
+
+  /* Chart radii: precise, not generic card rounding */
+  --radius-marker: 2px;
+  --radius-control: 6px;
+  --radius-field: 4px;
+  --radius-frame: 10px;
+
+  /* Border system */
+  --border-hairline: 1px solid var(--paper-edge);
+  --border-record: 1px solid var(--paper-edge-strong);
+  --border-instrument: 1px solid rgba(243, 245, 242, 0.16);
+  --border-focus: 2px solid var(--signal);
+
+  /* Depth */
+  --shadow-marker: 0 1px 0 rgba(22, 28, 25, 0.12);
+  --shadow-panel: 0 18px 48px rgba(22, 28, 25, 0.16);
+  --shadow-control: 0 2px 8px rgba(22, 28, 25, 0.1);
+
+  /* Fixed desktop composition; preview ratios override --frame-ratio inline. */
+  --manifest-width: 390px;
+  --frame-ratio: 16 / 9;
+  --app-min-height: 540px;
+
+  /* Layer order: clouds stay above map but below routes, labels and controls */
+  --layer-map: 1;
+  --layer-cloud: 2;
+  --layer-route: 3;
+  --layer-marker: 4;
+  --layer-label: 5;
+  --layer-control: 6;
+
+  /* Motion */
+  --motion-fast: 120ms ease;
+  --motion-base: 220ms ease;
+  --motion-spin: 900ms linear infinite;
+
+  /* Focus */
+  --focus-offset: 2px;
+}

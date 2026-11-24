@@ -1,0 +1,112 @@
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.searchRow input,
+.manualAdd input {
+  height: 38px;
+}
+
+.formError {
+  margin: var(--space-2) 0 0;
+  color: var(--clay);
+  font-size: var(--text-xs);
+}
+
+.results {
+  display: grid;
+  gap: var(--space-1);
+  max-height: 190px;
+  overflow-y: auto;
+  margin-top: var(--space-2);
+}
+
+.results button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-2);
+  border: var(--border-record);
+  border-radius: var(--radius-field);
+  background: var(--paper-bright);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color var(--motion-fast);
+}
+
+.results button:last-child {
+  margin-bottom: 0;
+}
+
+.results button:hover {
+  border-color: var(--ink);
+}
+
+.results strong {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results small {
+  display: block;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results svg {
+  color: var(--ink-muted);
+}
+
+.manualAdd {
+  margin-top: var(--space-3);
+  border-top: 1px dashed var(--paper-edge);
+  padding-top: var(--space-2);
+}
+
+.manualAdd summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.manualAdd summary::-webkit-details-marker {
+  display: none;
+}
+
+.manualAdd summary::before {
+  content: "+";
+  display: inline-block;
+  width: 16px;
+  color: var(--ink-muted);
+  font-family: var(--font-data);
+}
+
+.manualAdd[open] summary::before {
+  content: "-";
+}
+
+.manualAdd[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.manualAdd input {
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.coordinateRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}

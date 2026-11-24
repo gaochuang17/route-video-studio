@@ -1,0 +1,139 @@
+.placeList {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placeList::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 15px;
+  width: 2px;
+  transform: translate(-50%);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--signal) 0,
+    var(--signal) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  opacity: 0.7;
+}
+
+.placeList li {
+  position: relative;
+  z-index: var(--layer-marker);
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 46px;
+  padding: var(--space-1) var(--space-2);
+}
+
+.placeIndex {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper-bright);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  box-shadow: var(--shadow-marker);
+}
+
+.placeList li:first-child .placeIndex {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.placeList li:last-child .placeIndex {
+  border-color: var(--signal-strong);
+  color: var(--signal-strong);
+}
+
+.placeList li:only-child .placeIndex {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.placeBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.placeBody strong {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeBody small {
+  display: block;
+  color: var(--ink-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+}
+
+.directionRow,
+.markerRow {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.markerRow {
+  margin-top: 2px;
+}
+
+.placeList select {
+  width: 100%;
+  height: 32px;
+  padding: 0 32px 0 var(--space-2);
+  border: var(--border-record);
+  border-radius: var(--radius-field);
+  background-color: var(--paper-bright);
+  color: var(--ink);
+}
+
+.placeActions {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+
+.placeActions button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-marker);
+  background: transparent;
+  color: var(--ink-muted);
+  transition: color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.placeActions button:hover:not(:disabled) {
+  background: var(--paper-muted);
+  color: var(--signal-strong);
+}
+
+.placeActions .danger:hover:not(:disabled) {
+  color: var(--clay);
+}

@@ -1,0 +1,17 @@
+.layout {
+  display: grid;
+  grid-template-columns: var(--manifest-width) minmax(0, 1fr);
+  height: 100dvh;
+  min-height: var(--app-min-height);
+  overflow: hidden;
+}
+
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}

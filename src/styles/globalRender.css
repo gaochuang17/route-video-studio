@@ -1,0 +1,78 @@
+/* Shared render primitives used by both the live preview and export session. */
+.preview-stage {
+  container-type: inline-size;
+  position: relative;
+  width: var(--stage-width);
+  aspect-ratio: var(--frame-ratio);
+  overflow: hidden;
+  background: var(--viewport);
+  border: 1px solid rgba(233, 226, 207, 0.24);
+  border-radius: var(--radius-frame);
+  box-shadow: var(--shadow-panel);
+  isolation: isolate;
+}
+
+/* A quiet survey frame marks the recorded video area without touching controls. */
+.preview-stage::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: var(--layer-control);
+  border: 1px solid rgba(184, 128, 60, 0.34);
+  border-radius: var(--radius-field);
+  pointer-events: none;
+}
+
+.map-container {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-map);
+  overflow: hidden;
+  background: var(--viewport);
+  cursor: grab;
+}
+
+.map-container:active {
+  cursor: grabbing;
+}
+
+/* 氛围滤镜只改画面调色和辅助信息可读性，不触碰路线、车辆和标记几何。 */
+.preview-stage[data-atmosphere="cool"] .map-container {
+  filter: saturate(0.76) contrast(1.06);
+}
+
+.preview-stage[data-atmosphere="night"] .map-container {
+  filter: brightness(0.64) saturate(0.74) contrast(1.09);
+}
+
+.preview-stage[data-atmosphere="paper"] .map-container {
+  filter: sepia(0.14) saturate(1.04) brightness(0.98) contrast(1.03);
+}
+
+.preview-stage[data-atmosphere="slate"] .map-container {
+  filter: grayscale(0.46) brightness(0.94) contrast(1.06);
+}
+
+/* 矢量底图自带清晰的标注层级；滤镜过重会先牺牲文字对比，所以这里整体收敛。 */
+.preview-stage[data-basemap-kind="vector"][data-atmosphere="cool"] .map-container {
+  filter: saturate(0.84) contrast(1.02);
+}
+
+.preview-stage[data-basemap-kind="vector"][data-atmosphere="night"] .map-container {
+  filter: brightness(0.76) saturate(0.82) contrast(1.03);
+}
+
+.preview-stage[data-basemap-kind="vector"][data-atmosphere="paper"] .map-container {
+  filter: sepia(0.10) saturate(0.98) brightness(0.99) contrast(1.01);
+}
+
+.preview-stage[data-basemap-kind="vector"][data-atmosphere="slate"] .map-container {
+  filter: grayscale(0.38) brightness(0.98) contrast(1.02);
+}
+
+/* Narrow desktops keep the 16:9 canvas whole instead of squeezing both columns. */
+@media (max-width: 820px) {
+  .preview-stage {
+    width: 100%;
+  }
+}

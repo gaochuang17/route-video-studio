@@ -1,0 +1,16 @@
+.spin {
+  animation: spin var(--motion-spin);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}

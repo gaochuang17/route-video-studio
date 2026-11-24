@@ -1,0 +1,46 @@
+.swatch {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 58px);
+  height: 27px;
+  border-radius: var(--radius-field);
+}
+
+.swatch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.swatch[data-atmosphere="original"]::before {
+  background:
+    radial-gradient(circle at 20% 68%, rgba(102, 130, 84, 0.9) 0 19%, transparent 21%),
+    radial-gradient(circle at 72% 25%, rgba(84, 112, 124, 0.85) 0 13%, transparent 15%),
+    linear-gradient(126deg, #5f6f58, #79866a 46%, #496271);
+}
+
+.swatch[data-atmosphere="cool"]::before {
+  background:
+    radial-gradient(circle at 30% 35%, rgba(195, 205, 190, 0.7) 0 10%, transparent 12%),
+    linear-gradient(115deg, #6a7a6d, #808f7d 50%, #617582);
+}
+
+.swatch[data-atmosphere="night"]::before {
+  background:
+    radial-gradient(circle at 72% 65%, rgba(255, 213, 138, 0.32) 0 12%, transparent 14%),
+    linear-gradient(124deg, #17222c, #203039 52%, #121b22);
+}
+
+.swatch[data-atmosphere="paper"]::before {
+  background:
+    radial-gradient(circle at 26% 70%, rgba(148, 106, 66, 0.45) 0 13%, transparent 15%),
+    linear-gradient(118deg, #cbbaa0, #e4d3b5 48%, #a89675);
+}
+
+.swatch[data-atmosphere="slate"]::before {
+  background:
+    radial-gradient(circle at 66% 28%, rgba(236, 240, 244, 0.68) 0 9%, transparent 11%),
+    linear-gradient(126deg, #78828b, #9aa2a7 48%, #5f676e);
+}
