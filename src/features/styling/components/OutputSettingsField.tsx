@@ -15,6 +15,7 @@ type OutputSettingsFieldProps = {
   aspectRatio: AspectRatio;
   resolutionTier: ResolutionTier;
   durationSeconds: number;
+  durationLocked?: boolean;
   onAspectRatioChange: (value: AspectRatio) => void;
   onResolutionTierChange: (value: ResolutionTier) => void;
   onDurationChange: (value: number) => void;
@@ -24,6 +25,7 @@ export function OutputSettingsField({
   aspectRatio,
   resolutionTier,
   durationSeconds,
+  durationLocked = false,
   onAspectRatioChange,
   onResolutionTierChange,
   onDurationChange,
@@ -102,13 +104,14 @@ export function OutputSettingsField({
       </div>
 
       <label className={styles.field}>
-        视频时长
+        视频时长{durationLocked ? '（由分段推导）' : ''}
         <input
           type="range"
           min={3}
           max={60}
           step={0.5}
           value={durationSeconds}
+          disabled={durationLocked}
           onChange={(event) => onDurationChange(Number(event.target.value))}
         />
         <div className={outputStyles.durationPresets}>
@@ -120,6 +123,7 @@ export function OutputSettingsField({
                 durationSeconds === preset ? outputStyles.active : undefined
               }
               onClick={() => onDurationChange(preset)}
+              disabled={durationLocked}
             >
               {preset}s
             </button>

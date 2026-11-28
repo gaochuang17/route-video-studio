@@ -11,6 +11,8 @@ import type {
   VehicleIcon,
   ViewMode,
 } from '../types';
+import type { CameraZoomKeyframe } from './timeline';
+import type { ProjectTimelineTiming } from './timeline/projectTimeline';
 import type { ExportSettings } from './exportConfig';
 
 /**
@@ -37,6 +39,9 @@ export type ExportSnapshot = {
   showNearbyCities: boolean;
   showBasemapLabels: boolean;
   smoothCameraElevation: boolean;
+  dwellCameraMotion: boolean;
+  timelineTiming: ProjectTimelineTiming;
+  cameraZoomKeyframes: CameraZoomKeyframe[];
   createdAt: number;
 };
 

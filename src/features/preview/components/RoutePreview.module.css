@@ -1,44 +1,45 @@
+/* 播放器卡内容：画幅居中 + 底部播控行；卡片外壳由应用层 .preview 提供。 */
 .panel {
-  --stage-width: min(
-    100%,
-    calc((100dvh - 196px) * var(--stage-ratio, 1.778)),
-    1440px
-  );
-  /* 操作栏始终使用 16:9 基准宽度，切换竖屏或宽银幕时不发生跳动。 */
-  --control-width: min(
-    100%,
-    calc((100dvh - 196px) * 16 / 9),
-    1440px
-  );
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  align-content: center;
-  justify-items: center;
-  gap: var(--space-4);
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
-  height: 100%;
-  padding: var(--space-6) var(--space-6) var(--space-4);
-  background: var(--pine);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
 }
 
-.attribution {
-  width: var(--control-width);
-  margin: 0;
-  color: var(--ink-on-dark-muted);
-  font-family: var(--font-data);
-  font-size: var(--text-xs);
-  text-align: center;
+.upper,
+.stageArea,
+.workspace {
+  display: contents;
+}
+
+.controlsArea {
+  flex: none;
+  width: 100%;
+}
+
+.panel :global(.preview-stage) {
+  max-width: 100%;
+  max-height: 100%;
 }
 
 @media (max-width: 820px) {
   .panel {
-    height: auto;
-    padding: var(--space-5) var(--space-4) var(--space-4);
+    flex: none;
+    padding: 0 0 var(--space-2);
   }
 
-  .attribution {
+  .panel :global(.preview-stage) {
     width: 100%;
+    max-height: none;
+  }
+
+  .controlsArea {
+    margin-bottom: var(--space-2);
   }
 }

@@ -23,11 +23,11 @@
 }
 
 .saved {
-  color: var(--signal-strong);
+  color: var(--ink-on-dark);
 }
 
 .missing {
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
 }
 
 .inputRow {
@@ -39,16 +39,16 @@
 .inputRow button {
   min-width: 0;
   padding: 9px 6px;
-  border: var(--border-record);
+  border: var(--border-instrument);
   border-radius: var(--radius-field);
-  background: var(--paper-bright);
-  color: var(--signal-strong);
+  background: var(--glass);
+  color: var(--ink-on-dark);
   font-size: var(--text-xs);
 }
 
 .inputRow button:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--paper-bright);
+  border-color: var(--ink-on-dark);
+  background: var(--glass);
 }
 
 .help {
@@ -56,11 +56,11 @@
   gap: var(--space-2);
   align-items: center;
   justify-content: space-between;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
 }
 
 .help a {
   flex: none;
-  color: var(--ink);
+  color: var(--ink-on-dark);
 }

@@ -3,9 +3,9 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   padding: 3px;
-  border: var(--border-record);
+  border: var(--border-instrument);
   border-radius: var(--radius-control);
-  background: var(--paper-muted);
+  background: var(--pine-deep);
 }
 
 .segmentedCompact {
@@ -19,7 +19,7 @@
   border: 0;
   border-radius: var(--radius-field);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -31,15 +31,15 @@
 }
 
 .segmentedOption:hover {
-  color: var(--ink);
-  background: var(--paper-bright);
+  color: var(--chalk);
+  background: var(--pine-soft);
 }
 
 .segmentedOption.selected {
-  background: var(--paper-bright);
-  color: var(--ink);
+  background: var(--pine-soft);
+  color: var(--chalk);
   font-weight: var(--weight-medium);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline-on-dark-strong);
 }
 
 .durationPresets {
@@ -51,10 +51,10 @@
 .durationPresets button {
   min-width: 44px;
   padding: 6px var(--space-2);
-  border: var(--border-record);
+  border: var(--border-instrument);
   border-radius: var(--radius-field);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-family: var(--font-data);
   font-size: var(--text-xs);
   transition:
@@ -64,12 +64,12 @@
 }
 
 .durationPresets button:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--hairline-on-dark-strong);
+  color: var(--chalk);
 }
 
 .durationPresets button.active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper-bright);
+  border-color: var(--hairline-on-dark-strong);
+  background: var(--pine-soft);
+  color: var(--chalk);
 }

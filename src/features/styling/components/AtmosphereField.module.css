@@ -3,8 +3,8 @@
   place-items: center;
   position: relative;
   overflow: hidden;
-  width: min(100%, 58px);
-  height: 27px;
+  width: min(100%, 54px);
+  height: 24px;
   border-radius: var(--radius-field);
 }
 

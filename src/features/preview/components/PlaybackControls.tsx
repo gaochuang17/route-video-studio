@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import { useRef } from 'react';
 import {
   Download,
   LocateFixed,
@@ -24,7 +24,7 @@ type PlaybackControlsProps = {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitOverview: () => void;
-  onSeek: (event: ReactMouseEvent<HTMLDivElement>) => void;
+  onSeek: (seconds: number) => void;
   onOpenExport: (() => void) | undefined;
 };
 
@@ -51,6 +51,43 @@ export function PlaybackControls({
   onSeek,
   onOpenExport,
 }: PlaybackControlsProps) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const scrubbingRef = useRef(false);
+
+  const seekFromPointer = (
+    event: React.PointerEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>,
+  ) => {
+    const track = trackRef.current;
+    if (!track) {
+      return;
+    }
+
+    const rect = track.getBoundingClientRect();
+    onSeek(
+      ((event.clientX - rect.left) / rect.width) * durationSeconds,
+    );
+  };
+
+  const handlePointerDown = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    scrubbingRef.current = true;
+    seekFromPointer(event);
+  };
+
+  const handlePointerMove = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if (scrubbingRef.current) {
+      seekFromPointer(event);
+    }
+  };
+
+  const handlePointerUp = () => {
+    scrubbingRef.current = false;
+  };
+
   return (
     <div className={styles.controls}>
       <IconButton
@@ -96,7 +133,14 @@ export function PlaybackControls({
         </IconButton>
       </div>
 
-      <div className={styles.progressTrack} onClick={onSeek}>
+      <div
+        ref={trackRef}
+        className={styles.progressTrack}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+      >
         <div
           className={styles.progressFill}
           style={{ width: `${progress * 100}%` }}

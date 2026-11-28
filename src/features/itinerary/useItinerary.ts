@@ -62,6 +62,17 @@ export function useItinerary() {
     [updatePlace],
   );
 
+  const updatePauseSeconds = useCallback(
+    (placeId: string, seconds: number) => {
+      const safeSeconds = Number.isFinite(seconds)
+        ? Math.min(30, Math.max(0, seconds))
+        : 0;
+
+      updatePlace(placeId, { pauseSeconds: safeSeconds });
+    },
+    [updatePlace],
+  );
+
   return {
     places,
     addPlace,
@@ -70,6 +81,7 @@ export function useItinerary() {
     updatePlace,
     updateLabelPlacement,
     updateMarkerStyle,
+    updatePauseSeconds,
   };
 }
 

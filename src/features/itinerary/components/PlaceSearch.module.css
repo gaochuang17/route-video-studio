@@ -7,7 +7,7 @@
 
 .searchRow input,
 .manualAdd input {
-  height: 38px;
+  height: 34px;
 }
 
 .formError {
@@ -19,7 +19,7 @@
 .results {
   display: grid;
   gap: var(--space-1);
-  max-height: 190px;
+  max-height: 168px;
   overflow-y: auto;
   margin-top: var(--space-2);
 }
@@ -31,10 +31,10 @@
   align-items: center;
   width: 100%;
   padding: var(--space-2);
-  border: var(--border-record);
+  border: var(--border-instrument);
   border-radius: var(--radius-field);
-  background: var(--paper-bright);
-  color: var(--ink);
+  background: var(--glass);
+  color: var(--ink-on-dark);
   text-align: left;
   transition: border-color var(--motion-fast);
 }
@@ -44,7 +44,7 @@
 }
 
 .results button:hover {
-  border-color: var(--ink);
+  border-color: var(--ink-on-dark);
 }
 
 .results strong {
@@ -58,25 +58,25 @@
 .results small {
   display: block;
   overflow: hidden;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .results svg {
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
 }
 
 .manualAdd {
   margin-top: var(--space-3);
-  border-top: 1px dashed var(--paper-edge);
+  border-top: 1px dashed var(--hairline-on-dark);
   padding-top: var(--space-2);
 }
 
 .manualAdd summary {
   cursor: pointer;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-sm);
 }
 
@@ -88,7 +88,7 @@
   content: "+";
   display: inline-block;
   width: 16px;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-family: var(--font-data);
 }
 

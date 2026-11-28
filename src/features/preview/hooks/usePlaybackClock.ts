@@ -34,6 +34,19 @@ export function usePlaybackClock({
     [onManualSeek],
   );
 
+  const seekSeconds = useCallback(
+    (nextSeconds: number) => {
+      const safeDuration = Math.max(0.001, durationSeconds);
+      const nextProgress = Math.min(
+        1,
+        Math.max(0, nextSeconds / safeDuration),
+      );
+
+      seekProgress(nextProgress);
+    },
+    [durationSeconds, seekProgress],
+  );
+
   const togglePlay = useCallback(() => {
     if (!routeLine) {
       return;
@@ -75,13 +88,13 @@ export function usePlaybackClock({
       return;
     }
 
-    let frame = 0;
+    let timer = 0;
     const startTime =
       performance.now() - progressRef.current * durationSeconds * 1000;
 
-    const tick = (now: number) => {
+    const tick = () => {
       const nextProgress =
-        (now - startTime) / (durationSeconds * 1000);
+        (performance.now() - startTime) / (durationSeconds * 1000);
 
       if (nextProgress >= 1) {
         progressRef.current = 1;
@@ -92,12 +105,12 @@ export function usePlaybackClock({
 
       progressRef.current = nextProgress;
       setProgress(nextProgress);
-      frame = requestAnimationFrame(tick);
+      timer = window.setTimeout(tick, 16);
     };
 
-    frame = requestAnimationFrame(tick);
+    timer = window.setTimeout(tick, 16);
 
-    return () => cancelAnimationFrame(frame);
+    return () => window.clearTimeout(timer);
   }, [durationSeconds, playing, playbackToken, routeLine]);
 
   return {
@@ -105,6 +118,7 @@ export function usePlaybackClock({
     progress,
     restart,
     seekProgress,
+    seekSeconds,
     togglePlay,
   };
 }

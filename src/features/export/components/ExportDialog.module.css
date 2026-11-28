@@ -219,7 +219,7 @@
 }
 
 .success {
-  color: var(--signal-strong);
+  color: var(--ink);
 }
 
 .footer {

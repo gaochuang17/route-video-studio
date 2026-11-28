@@ -1,5 +1,5 @@
 .settings {
-  border-top: 1px dashed var(--paper-edge);
+  border-top: 1px dashed var(--hairline-on-dark);
   padding-top: var(--space-3);
 }
 
@@ -7,7 +7,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--ink);
+  color: var(--ink-on-dark);
   cursor: pointer;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
@@ -20,6 +20,6 @@
 }
 
 .hint {
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
 }

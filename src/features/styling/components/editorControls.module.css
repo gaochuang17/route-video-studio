@@ -9,23 +9,23 @@
   gap: 4px;
   align-content: start;
   min-width: 0;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
 }
 
 .control select {
-  height: 32px;
-  background-color: var(--paper-bright);
+  height: 30px;
+  background-color: var(--glass);
 }
 
 .control input[type="color"] {
   width: 100%;
-  height: 32px;
+  height: 30px;
   margin: 0;
   padding: 2px;
   appearance: none;
-  background: var(--paper-bright);
-  border: var(--border-hairline);
+  background: var(--glass);
+  border: var(--border-instrument);
   border-radius: var(--radius-control);
 }
 
@@ -53,9 +53,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 32px;
+  min-height: 26px;
   min-width: 0;
-  color: var(--ink);
+  color: var(--ink-on-dark);
   font-size: var(--text-sm);
   cursor: pointer;
 }
@@ -66,15 +66,15 @@
 
 .toggle input[type="checkbox"] {
   position: relative;
-  width: 38px;
-  height: 21px;
-  min-width: 38px;
+  width: 34px;
+  height: 19px;
+  min-width: 34px;
   margin: 0;
   padding: 0;
-  border: var(--border-record);
+  border: var(--border-instrument);
   border-radius: 999px;
   appearance: none;
-  background: var(--paper-muted);
+  background: var(--pine-deep);
   transition:
     background-color var(--motion-fast),
     border-color var(--motion-fast);
@@ -85,9 +85,9 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 13px;
-  height: 13px;
-  border: 1px solid var(--ink-muted);
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--ink-on-dark-muted);
   border-radius: 50%;
   background: var(--chalk);
   transform: translateX(0);
@@ -95,13 +95,13 @@
 }
 
 .toggle input:checked {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--hairline-on-dark-strong);
+  background: var(--pine-soft);
 }
 
 .toggle input:checked::before {
-  border-color: var(--ink);
-  transform: translateX(17px);
+  border-color: var(--chalk);
+  transform: translateX(15px);
 }
 
 .toggle input:disabled {

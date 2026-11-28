@@ -1,0 +1,16 @@
+.console {
+  display: grid;
+  align-content: end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) 6px;
+}
+
+.attribution {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+  color: var(--ink-on-dark-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  text-align: right;
+}

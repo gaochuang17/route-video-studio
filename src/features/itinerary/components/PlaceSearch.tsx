@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Loader2, MapPin, Plus, Search } from 'lucide-react';
 import animations from '../../../ui/animations.module.css';
-import { PanelSection } from '../../../ui/PanelSection';
 import { searchPlace } from '../services/geocoding';
 import type { GeocodeResult } from '../services/serviceTypes';
 import type { Place } from '../../../types';
@@ -75,7 +74,7 @@ export function PlaceSearch({ onAddPlace }: PlaceSearchProps) {
   };
 
   return (
-    <PanelSection title="添加地点">
+    <>
       <div className={styles.searchRow}>
         <input
           value={query}
@@ -152,7 +151,7 @@ export function PlaceSearch({ onAddPlace }: PlaceSearchProps) {
           添加到路线
         </Button>
       </details>
-    </PanelSection>
+    </>
   );
 }
 

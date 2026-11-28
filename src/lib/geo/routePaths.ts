@@ -1,10 +1,19 @@
 import type { Feature, LineString } from 'geojson';
 import type { LngLat } from '../../types';
-import { simplifyProjectedPoints } from './screenProjection';
+import {
+  filterProjectionJumps,
+  getProjectionJumpLimit,
+  getProjectionSafeBox,
+  simplifyProjectedPoints,
+} from './screenProjection';
 
 export function routeToPath(route: Feature<LineString>, map: any): string {
-  const projected = route.geometry.coordinates.map((coordinate) =>
-    map.project(coordinate as LngLat),
+  const projected = filterProjectionJumps(
+    route.geometry.coordinates.map((coordinate) =>
+      map.project(coordinate as LngLat),
+    ),
+    getProjectionJumpLimit(map),
+    getProjectionSafeBox(map),
   );
   // 高精度 OSRM 折线会产生数万字符 path；屏幕坐标简化可以明显降低更新成本。
   const simplified = simplifyProjectedPoints(projected, 0.6);
@@ -23,7 +32,13 @@ export function routeToSegmentedPaths(
   segmentCount: number,
 ): string[] {
   const projected = simplifyProjectedPoints(
-    route.geometry.coordinates.map((coordinate) => map.project(coordinate as LngLat)),
+    filterProjectionJumps(
+      route.geometry.coordinates.map((coordinate) =>
+        map.project(coordinate as LngLat),
+      ),
+      getProjectionJumpLimit(map),
+      getProjectionSafeBox(map),
+    ),
     0.6,
   );
   const count = Math.max(2, Math.min(28, segmentCount));

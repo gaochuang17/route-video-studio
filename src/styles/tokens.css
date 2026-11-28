@@ -1,31 +1,44 @@
-/* Design tokens: cool drafting surface with survey-green accents */
+/* Design tokens: graphite instrument chrome, cloud-paper workbench, sand-gold signal.
+   Historical names kept (--pine, --paper) so component modules stay stable. */
 :root {
   color-scheme: light;
 
-  /* Paper and workbench surfaces */
-  --paper: #f5f6f4;
-  --paper-bright: #fcfdfc;
-  --paper-muted: #edf0ec;
-  --paper-edge: rgba(22, 28, 25, 0.1);
-  --paper-edge-strong: rgba(22, 28, 25, 0.2);
+  /* Cloud paper workbench */
+  --paper: #f7f8f6;
+  --paper-bright: #ffffff;
+  --paper-muted: #eef0ee;
+  --paper-edge: rgba(24, 28, 26, 0.12);
+  --paper-edge-strong: rgba(24, 28, 26, 0.24);
 
-  /* Dark instrument and map surfaces */
-  --pine: #1f2422;
-  --pine-deep: #161a18;
-  --pine-soft: #2a302d;
-  --viewport: #121614;
+  /* Graphite instrument chrome */
+  --pine: #1d2023;
+  --pine-deep: #15171a;
+  --pine-soft: #2b2f33;
+  --viewport: #101214;
 
-  /* Cartographic accents */
-  --signal: #2e6a56;
-  --signal-strong: #245343;
-  --clay: #b4543b;
-  --chalk: #f7f9f6;
+  /* Translucent glass over map content */
+  --glass: rgba(21, 24, 27, 0.82);
+  --glass-soft: rgba(21, 24, 27, 0.7);
+  --glass-strong: rgba(16, 19, 21, 0.94);
+  --scrim: rgba(10, 12, 14, 0.5);
+
+  /* Hairlines on dark chrome */
+  --hairline-on-dark: rgba(245, 246, 244, 0.16);
+  --hairline-on-dark-strong: rgba(245, 246, 244, 0.4);
+
+  /* The one signal: sand-gold viewfinder axis */
+  --signal: #e8a33d;
+  --signal-strong: #cf9030;
+  --signal-ink: #1a1d20;
+  --clay: #c0453e;
+  --chalk: #fbfbfa;
 
   /* Text */
-  --ink: #171c19;
-  --ink-muted: #66706a;
-  --ink-on-dark: #f3f5f2;
-  --ink-on-dark-muted: rgba(243, 245, 242, 0.68);
+  --ink: #1a1d20;
+  --ink-muted: #6b716e;
+  --ink-on-dark: #f2f3f2;
+  --ink-on-dark-muted: rgba(242, 243, 242, 0.64);
+  --on-dark-soft: rgba(242, 243, 242, 0.88);
 
   /* Typography */
   --font-display: "Avenir Next", "Futura", "Songti SC", "Noto Serif SC", serif;
@@ -55,25 +68,27 @@
   --space-6: 26px;
   --space-7: 36px;
 
-  /* Chart radii: precise, not generic card rounding */
-  --radius-marker: 2px;
-  --radius-control: 6px;
-  --radius-field: 4px;
-  --radius-frame: 10px;
+  /* Radii: quiet modern rounding */
+  --radius-marker: 3px;
+  --radius-control: 8px;
+  --radius-field: 6px;
+  --radius-frame: 12px;
 
   /* Border system */
   --border-hairline: 1px solid var(--paper-edge);
   --border-record: 1px solid var(--paper-edge-strong);
-  --border-instrument: 1px solid rgba(243, 245, 242, 0.16);
+  --border-instrument: 1px solid var(--hairline-on-dark);
   --border-focus: 2px solid var(--signal);
 
   /* Depth */
-  --shadow-marker: 0 1px 0 rgba(22, 28, 25, 0.12);
-  --shadow-panel: 0 18px 48px rgba(22, 28, 25, 0.16);
-  --shadow-control: 0 2px 8px rgba(22, 28, 25, 0.1);
+  --shadow-marker: 0 1px 0 rgba(16, 18, 20, 0.12);
+  --shadow-panel: 0 24px 60px rgba(10, 12, 14, 0.28);
+  --shadow-control: 0 2px 8px rgba(16, 18, 20, 0.12);
 
   /* Fixed desktop composition; preview ratios override --frame-ratio inline. */
-  --manifest-width: 390px;
+  --manifest-width: 320px;
+  --dock-width: 280px;
+  --console-height: 156px;
   --frame-ratio: 16 / 9;
   --app-min-height: 540px;
 

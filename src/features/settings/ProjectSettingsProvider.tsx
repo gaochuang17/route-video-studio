@@ -18,6 +18,7 @@ import { DEFAULT_CAMERA_MODE } from '../../lib/cameraModes';
 import { DEFAULT_MARKER_STYLE } from '../../graphics/StopMarker';
 import { DEFAULT_VEHICLE_ICON } from '../../graphics/VehicleMarker';
 import type { QuickPreset } from '../../types';
+import type { CameraZoomKeyframe } from '../../lib/timeline';
 import type { BasemapApiKeyProvider } from '../../types';
 import type {
   ProjectSettings,
@@ -52,6 +53,12 @@ const INITIAL_SETTINGS: ProjectSettings = {
     showClouds: false,
     showNearbyCities: false,
     smoothCameraElevation: false,
+    dwellCameraMotion: false,
+  },
+  timeline: {
+    timingMode: 'auto',
+    legDurationOverrides: {},
+    cameraZoomKeyframes: [],
   },
 };
 
@@ -96,6 +103,35 @@ export function ProjectSettingsProvider({ children }: {
       setSettings((current) => ({
         ...current,
         preview: { ...current.preview, ...patch },
+      }));
+    },
+    [],
+  );
+
+  const updateCameraZoomKeyframes = useCallback(
+    (cameraZoomKeyframes: CameraZoomKeyframe[]) => {
+      setSettings((current) => ({
+        ...current,
+        timeline: {
+          ...current.timeline,
+          cameraZoomKeyframes,
+        },
+      }));
+    },
+    [],
+  );
+
+  const updateTimelineTiming = useCallback(
+    (patch: Partial<Pick<
+      ProjectSettings['timeline'],
+      'timingMode' | 'legDurationOverrides'
+    >>) => {
+      setSettings((current) => ({
+        ...current,
+        timeline: {
+          ...current.timeline,
+          ...patch,
+        },
       }));
     },
     [],
@@ -202,6 +238,8 @@ export function ProjectSettingsProvider({ children }: {
       updateMapSettings,
       updateVisualSettings,
       updatePreviewSettings,
+      updateCameraZoomKeyframes,
+      updateTimelineTiming,
       updateLabelAppearance,
       updateRouteAppearance,
       changeApiKey,
@@ -214,6 +252,8 @@ export function ProjectSettingsProvider({ children }: {
       updateMapSettings,
       updateOutput,
       updatePreviewSettings,
+      updateCameraZoomKeyframes,
+      updateTimelineTiming,
       updateRouteAppearance,
       updateVisualSettings,
     ],

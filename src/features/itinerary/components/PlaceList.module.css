@@ -1,58 +1,43 @@
 .placeList {
-  position: relative;
   display: grid;
-  gap: var(--space-2);
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.placeList::before {
-  content: "";
-  position: absolute;
-  top: 24px;
-  bottom: 24px;
-  left: 15px;
-  width: 2px;
-  transform: translate(-50%);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--signal) 0,
-    var(--signal) 6px,
-    transparent 6px,
-    transparent 12px
-  );
-  opacity: 0.7;
+.stopCard {
+  display: grid;
+  gap: 4px;
+  padding: 7px var(--space-2) 8px;
+  border: var(--border-instrument);
+  border-radius: var(--radius-control);
+  background: var(--glass);
 }
 
-.placeList li {
-  position: relative;
-  z-index: var(--layer-marker);
+.stopHeader {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
-  min-height: 46px;
-  padding: var(--space-1) var(--space-2);
 }
 
 .placeIndex {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--ink);
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--ink-on-dark);
   border-radius: 50%;
-  background: var(--paper-bright);
-  color: var(--ink);
+  background: transparent;
+  color: var(--ink-on-dark);
   font-family: var(--font-data);
-  font-size: var(--text-xs);
-  box-shadow: var(--shadow-marker);
+  font-size: 0.62rem;
 }
 
 .placeList li:first-child .placeIndex {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--ink-on-dark);
+  color: var(--ink-on-dark);
 }
 
 .placeList li:last-child .placeIndex {
@@ -60,55 +45,92 @@
   color: var(--signal-strong);
 }
 
-.placeList li:only-child .placeIndex {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.placeBody {
-  display: grid;
+.stopToggle {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-on-dark);
+  text-align: left;
 }
 
-.placeBody strong {
-  display: block;
+.stopToggle strong {
   overflow: hidden;
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.placeBody small {
-  display: block;
-  color: var(--ink-muted);
+.chevron {
+  flex: none;
+  color: var(--ink-on-dark-muted);
+  transition: transform var(--motion-fast);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+.stopCoords {
+  overflow: hidden;
+  margin-left: 28px;
+  color: var(--ink-on-dark-muted);
   font-family: var(--font-data);
   font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.directionRow,
-.markerRow {
+.stopOptions {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--hairline-on-dark);
+}
+
+.markerRow,
+.directionRow,
+.pauseRow {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
   gap: var(--space-2);
   align-items: center;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
 }
 
-.markerRow {
-  margin-top: 2px;
+.pauseRow input {
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--space-2);
+  background: var(--glass);
+  border: var(--border-instrument);
+  border-radius: var(--radius-field);
+  color: var(--ink-on-dark);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .placeList select {
   width: 100%;
-  height: 32px;
-  padding: 0 32px 0 var(--space-2);
-  border: var(--border-record);
+  height: 28px;
+  padding: 0 28px 0 var(--space-2);
+  border: var(--border-instrument);
   border-radius: var(--radius-field);
-  background-color: var(--paper-bright);
-  color: var(--ink);
+  background-color: var(--glass);
+  color: var(--ink-on-dark);
 }
 
 .placeActions {
@@ -120,18 +142,18 @@
 .placeActions button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border: 0;
   border-radius: var(--radius-marker);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   transition: color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .placeActions button:hover:not(:disabled) {
-  background: var(--paper-muted);
-  color: var(--signal-strong);
+  background: var(--pine-deep);
+  color: var(--ink-on-dark);
 }
 
 .placeActions .danger:hover:not(:disabled) {

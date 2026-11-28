@@ -1,5 +1,5 @@
 import maplibregl from 'maplibre-gl';
-import { calculateTravelProgress, easeOutCubic } from './animation';
+import { easeOutCubic } from './animation';
 import {
   buildSmoothedElevationProfile,
   sampleSmoothedElevation,
@@ -35,6 +35,15 @@ import {
   CINEMATIC_TAIL_SECONDS,
   type ExportRendererOptions,
 } from './export/types';
+import {
+  createItineraryTimeline,
+  createTimelineStops,
+  sampleItineraryTimeline,
+  applyCameraMotion,
+  createDwellCameraMotion,
+  sampleCameraMotion,
+  sampleCameraZoom,
+} from './timeline';
 
 async function exportRouteToVideo(
   options: ExportRendererOptions,
@@ -66,6 +75,13 @@ async function exportRouteToVideo(
   );
   const { map, stage } = session;
   const sampler = createRouteSampler(snapshot.routeLine);
+  const itineraryTimeline = createItineraryTimeline({
+    durationSeconds: snapshot.durationSeconds,
+    totalDistanceKm: sampler.totalDistanceKm,
+    stops: createTimelineStops(snapshot.routeLine, snapshot.places),
+    timingMode: snapshot.timelineTiming.timingMode,
+    legDurationOverrides: snapshot.timelineTiming.legDurationOverrides,
+  });
   const nearbyCities = selectNearbyCities(snapshot.routeLine, snapshot.places);
   const visibleCities = snapshot.showNearbyCities ? nearbyCities : [];
   const assets = await createRendererAssets(snapshot);
@@ -136,21 +152,51 @@ async function exportRouteToVideo(
       }
 
       const virtualTime = frameIndex / settings.fps;
-      const travelElapsed = Math.min(snapshot.durationSeconds, virtualTime);
-      const travelProgress = calculateTravelProgress(
-        travelElapsed,
-        snapshot.durationSeconds,
+      const timelineSample = sampleItineraryTimeline(
+        itineraryTimeline,
+        Math.min(snapshot.durationSeconds, virtualTime),
       );
+      const travelProgress = timelineSample.travelProgress;
       const traveledDistanceKm = sampler.totalDistanceKm * travelProgress;
+      const cameraZoomOverride = sampleCameraZoom(
+        snapshot.cameraZoomKeyframes,
+        timelineSample.elapsedSeconds,
+      );
+      const cameraMotion = sampleCameraMotion(
+        snapshot.cameraZoomKeyframes,
+        timelineSample.elapsedSeconds,
+      );
+      const dwellCameraMotion = snapshot.dwellCameraMotion
+        ? createDwellCameraMotion(itineraryTimeline, timelineSample.elapsedSeconds)
+        : null;
 
       if (snapshot.cameraMode === 'overview') {
-        map.jumpTo(overview);
+        map.jumpTo({
+          ...applyCameraMotion(
+            overview,
+            {
+              ...cameraMotion,
+              zoom: cameraZoomOverride ?? cameraMotion?.zoom,
+            },
+            dwellCameraMotion,
+          ),
+        });
       } else {
-        const follow = getFollowCamera(
+        const followBase = getFollowCamera(
           cameraPath,
           traveledDistanceKm,
           snapshot.viewMode,
         );
+        const follow = {
+          ...applyCameraMotion(
+            followBase,
+            {
+              ...cameraMotion,
+              zoom: cameraZoomOverride ?? cameraMotion?.zoom,
+            },
+            dwellCameraMotion,
+          ),
+        };
 
         // 开关打开且剖面可用时冻结自动地形抬升；否则恢复默认跟随。
         const smoothElevation =

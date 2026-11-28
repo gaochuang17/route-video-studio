@@ -5,7 +5,7 @@
   flex: none;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(243, 245, 242, 0.18);
+  border: 1px solid var(--hairline-on-dark);
   border-radius: var(--radius-control);
   background: rgba(20, 28, 24, 0.82);
   color: var(--ink-on-dark);
@@ -16,7 +16,7 @@
 }
 
 .iconButton:hover:not(:disabled) {
-  border-color: rgba(243, 245, 242, 0.42);
+  border-color: var(--hairline-on-dark-strong);
   background: var(--pine-soft);
   color: var(--paper-bright);
 }
@@ -31,11 +31,11 @@
 }
 
 .instrument {
-  border-color: rgba(243, 245, 242, 0.2);
+  border-color: var(--hairline-on-dark);
 }
 
 .instrument:hover:not(:disabled) {
-  border-color: rgba(243, 245, 242, 0.42);
+  border-color: var(--hairline-on-dark-strong);
   background: var(--pine-soft);
   color: var(--paper-bright);
 }

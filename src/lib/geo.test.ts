@@ -7,6 +7,7 @@ import {
   routeToPatternedDashedPath,
   sampleRoutePoint,
 } from './geo';
+import { filterProjectionJumps } from './geo/screenProjection';
 import type { RouteLine } from '../types';
 
 function createTestRoute(): RouteLine {
@@ -72,5 +73,54 @@ describe('route SVG paths', () => {
     const sampler = createRouteSampler(route);
 
     expect(routeToPatternedDashedPath(route, sampler, { project }, [0, 0])).toBe('');
+  });
+});
+
+describe('projection jump filtering', () => {
+  it('keeps the last continuous run and drops mirrored clusters', () => {
+    const points = [
+      { x: 120, y: 300 },
+      { x: 124, y: 306 },
+      { x: 5000, y: -4200 },
+      { x: 700, y: 420 },
+      { x: 704, y: 424 },
+      { x: 708, y: 428 },
+    ];
+
+    expect(filterProjectionJumps(points, 24)).toEqual([
+      { x: 700, y: 420 },
+      { x: 704, y: 424 },
+      { x: 708, y: 428 },
+    ]);
+  });
+
+  it('drops points outside the safe box before splitting runs', () => {
+    const points = [
+      { x: -99999, y: 0 },
+      { x: 10, y: 10 },
+      { x: 14, y: 14 },
+    ];
+
+    expect(
+      filterProjectionJumps(points, 24, {
+        minX: 0,
+        minY: 0,
+        maxX: 1000,
+        maxY: 1000,
+      }),
+    ).toEqual([
+      { x: 10, y: 10 },
+      { x: 14, y: 14 },
+    ]);
+  });
+
+  it('returns an empty path when no run has two points', () => {
+    const points = [
+      { x: 10, y: 10 },
+      { x: 900, y: 900 },
+      { x: 20, y: 20 },
+    ];
+
+    expect(filterProjectionJumps(points, 24)).toEqual([]);
   });
 });

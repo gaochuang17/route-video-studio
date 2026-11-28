@@ -1,0 +1,3 @@
+export const MIN_TIMELINE_DURATION_SECONDS = 8;
+export const MAX_PLACE_PAUSE_SECONDS = 30;
+export const DEFAULT_MANUAL_LEG_SECONDS = 3;

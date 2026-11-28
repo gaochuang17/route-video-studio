@@ -7,13 +7,13 @@
 
 .option {
   display: grid;
-  gap: 4px;
+  gap: 3px;
   justify-items: center;
   min-width: 0;
-  padding: 7px 2px 5px;
-  border: var(--border-record);
+  padding: 4px 2px 3px;
+  border: var(--border-instrument);
   border-radius: var(--radius-control);
-  background: var(--paper-bright);
+  background: var(--glass);
   transition:
     border-color var(--motion-fast),
     background-color var(--motion-fast),
@@ -23,7 +23,7 @@
 .option small {
   overflow: hidden;
   width: 100%;
-  color: var(--ink-muted);
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
   text-align: center;
   text-overflow: ellipsis;
@@ -31,19 +31,19 @@
 }
 
 .option:hover {
-  border-color: var(--ink);
-  background: var(--paper-bright);
+  border-color: var(--hairline-on-dark-strong);
+  background: var(--pine-soft);
 }
 
 .option.selected {
-  border-color: var(--ink);
-  background: var(--paper-bright);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  border-color: var(--signal);
+  background: var(--pine-soft);
+  box-shadow: inset 0 0 0 1px var(--signal);
 }
 
 .option.selected .glyph,
 .option.selected small {
-  color: var(--ink);
+  color: var(--chalk);
 }
 
 .option.selected small {

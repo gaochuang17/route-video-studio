@@ -1,10 +1,13 @@
+import { useState } from 'react';
+import { Download, ListOrdered, Map, Palette } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import styles from './SettingsPanel.module.css';
 import { PanelSection } from '../../../ui/PanelSection';
+import { Button } from '../../../ui/Button';
 import type {
   LabelPlacement,
   MarkerStyle,
   Place,
-  RouteState,
 } from '../../../types';
 import { useProjectSettings } from '../ProjectSettingsProvider';
 import { getActiveQuickPreset } from '../../../lib/videoStyles';
@@ -19,13 +22,24 @@ import { RouteSettingsField } from '../../styling/components/RouteSettingsField'
 import { VehicleIconField } from '../../styling/components/VehicleIconField';
 import { ViewModeField } from '../../styling/components/ViewModeField';
 import { PreviewOptionsField } from '../../preview/components/PreviewOptionsField';
-import { RouteStatus } from '../../itinerary/components/RouteStatus';
 import { PlaceSearch } from '../../itinerary/components/PlaceSearch';
 import { PlaceList } from '../../itinerary/components/PlaceList';
 
+type SettingsGroupId = 'itinerary' | 'scene' | 'style' | 'output';
+
+const SETTINGS_GROUPS: {
+  id: SettingsGroupId;
+  label: string;
+  icon: LucideIcon;
+}[] = [
+  { id: 'itinerary', label: '行程', icon: ListOrdered },
+  { id: 'scene', label: '场景', icon: Map },
+  { id: 'style', label: '风格', icon: Palette },
+  { id: 'output', label: '输出', icon: Download },
+];
+
 type SettingsPanelProps = {
   places: Place[];
-  route: RouteState;
   onAddPlace: (place: Place) => void;
   onRemovePlace: (id: string) => void;
   onMovePlace: (id: string, direction: -1 | 1) => void;
@@ -37,18 +51,22 @@ type SettingsPanelProps = {
     id: string,
     value: MarkerStyle | undefined,
   ) => void;
+  onPauseChange: (id: string, seconds: number) => void;
+  onOpenExport: () => void;
 };
 
 export function SettingsPanel({
   places,
-  route,
   onAddPlace,
   onRemovePlace,
   onMovePlace,
   onLabelPlacementChange,
   onPlaceMarkerStyleChange,
+  onPauseChange,
+  onOpenExport,
 }: SettingsPanelProps) {
-  const { output, map, visual, preview, actions } = useProjectSettings();
+  const [activeGroupId, setActiveGroupId] = useState<SettingsGroupId>('itinerary');
+  const { output, map, visual, preview, timeline, actions } = useProjectSettings();
   const isLabelAppearanceCustom = Object.keys(visual.labelAppearance).length > 0;
   const isRouteAppearanceCustom = Object.keys(visual.routeAppearance).length > 0;
   const quickPreset =
@@ -62,108 +80,155 @@ export function SettingsPanel({
 
   return (
     <aside className={styles.panel}>
+      <nav className={styles.rail} aria-label="设置分组">
+        {SETTINGS_GROUPS.map((group) => {
+          const Icon = group.icon;
+          const isActive = activeGroupId === group.id;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              className={
+                isActive ? `${styles.railButton} ${styles.railButtonActive}` : styles.railButton
+              }
+              aria-current={isActive ? 'page' : undefined}
+              title={group.label}
+              onClick={() => setActiveGroupId(group.id)}
+            >
+              <Icon size={17} />
+              <span>{group.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       <div className={styles.scrollArea}>
-        <PlaceSearch onAddPlace={onAddPlace} />
+        {activeGroupId === 'itinerary' ? (
+          <PanelSection title="行程" meta={`${places.length} 个地点`}>
+            <PlaceSearch onAddPlace={onAddPlace} />
+            {places.length === 0 ? (
+              <p className={styles.emptyHint}>
+                先添加两个地点，系统会自动生成导航路线。
+              </p>
+            ) : (
+              <PlaceList
+                places={places}
+                onLabelPlacementChange={onLabelPlacementChange}
+                onMarkerStyleChange={onPlaceMarkerStyleChange}
+                onPauseChange={onPauseChange}
+                onMovePlace={onMovePlace}
+                onRemovePlace={onRemovePlace}
+              />
+            )}
+          </PanelSection>
+        ) : null}
 
-        <PanelSection title="行程顺序" meta={`${places.length} 个地点`}>
-          {places.length === 0 ? (
-            <p className={styles.emptyHint}>
-              先添加两个地点，系统会自动生成导航路线。
-            </p>
-          ) : (
-            <PlaceList
-              places={places}
-              onLabelPlacementChange={onLabelPlacementChange}
-              onMarkerStyleChange={onPlaceMarkerStyleChange}
-              onMovePlace={onMovePlace}
-              onRemovePlace={onRemovePlace}
+        {activeGroupId === 'scene' ? (
+          <PanelSection title="地图与场景">
+            <QuickPresetField value={quickPreset} onChange={actions.changeQuickPreset} />
+
+            <BasemapField
+              apiKeys={map.apiKeys}
+              basemapSource={map.basemapSource}
+              onApiKeyChange={actions.changeApiKey}
+              onBasemapSourceChange={(value) => {
+                actions.updateMapSettings({ basemapSource: value });
+              }}
+              onShowBasemapLabelsChange={(value) => {
+                actions.updateMapSettings({ showBasemapLabels: value });
+              }}
+              showBasemapLabels={map.showBasemapLabels}
             />
-          )}
-        </PanelSection>
 
-        <PanelSection
-          title="视频设置"
-          meta={`${output.durationSeconds.toFixed(1)}s`}
-        >
-          <QuickPresetField value={quickPreset} onChange={actions.changeQuickPreset} />
+            <AtmosphereField
+              value={map.atmosphere}
+              onChange={(value) => actions.updateMapSettings({ atmosphere: value })}
+            />
 
-          <BasemapField
-            apiKeys={map.apiKeys}
-            basemapSource={map.basemapSource}
-            onApiKeyChange={actions.changeApiKey}
-            onBasemapSourceChange={(value) => {
-              actions.updateMapSettings({ basemapSource: value });
-            }}
-            onShowBasemapLabelsChange={(value) => {
-              actions.updateMapSettings({ showBasemapLabels: value });
-            }}
-            showBasemapLabels={map.showBasemapLabels}
-          />
+            <ViewModeField
+              value={map.viewMode}
+              onChange={(value) => actions.updateMapSettings({ viewMode: value })}
+            />
 
-          <AtmosphereField
-            value={map.atmosphere}
-            onChange={(value) => actions.updateMapSettings({ atmosphere: value })}
-          />
+            <CameraModeField
+              value={map.cameraMode}
+              onChange={(value) => actions.updateMapSettings({ cameraMode: value })}
+            />
 
-          <ViewModeField
-            value={map.viewMode}
-            onChange={(value) => actions.updateMapSettings({ viewMode: value })}
-          />
+            <PreviewOptionsField
+              showClouds={preview.showClouds}
+              showNearbyCities={preview.showNearbyCities}
+              smoothCameraElevation={preview.smoothCameraElevation}
+              dwellCameraMotion={preview.dwellCameraMotion}
+              onShowCloudsChange={(value) => {
+                actions.updatePreviewSettings({ showClouds: value });
+              }}
+              onShowNearbyCitiesChange={(value) => {
+                actions.updatePreviewSettings({ showNearbyCities: value });
+              }}
+              onSmoothCameraElevationChange={(value) => {
+                actions.updatePreviewSettings({ smoothCameraElevation: value });
+              }}
+              onDwellCameraMotionChange={(value) => {
+                actions.updatePreviewSettings({ dwellCameraMotion: value });
+              }}
+            />
+          </PanelSection>
+        ) : null}
 
-          <CameraModeField
-            value={map.cameraMode}
-            onChange={(value) => actions.updateMapSettings({ cameraMode: value })}
-          />
+        {activeGroupId === 'style' ? (
+          <PanelSection title="路线与视觉">
+            <RouteSettingsField
+              appearance={visual.routeAppearance}
+              onAppearanceChange={actions.updateRouteAppearance}
+            />
 
-          <RouteSettingsField
-            appearance={visual.routeAppearance}
-            onAppearanceChange={actions.updateRouteAppearance}
-          />
+            <VehicleIconField
+              value={visual.vehicleIcon}
+              onChange={(value) => actions.updateVisualSettings({ vehicleIcon: value })}
+            />
 
-          <VehicleIconField
-            value={visual.vehicleIcon}
-            onChange={(value) => actions.updateVisualSettings({ vehicleIcon: value })}
-          />
+            <LabelStyleField
+              appearance={visual.labelAppearance}
+              onAppearanceChange={actions.updateLabelAppearance}
+            />
 
-          <LabelStyleField
-            appearance={visual.labelAppearance}
-            onAppearanceChange={actions.updateLabelAppearance}
-          />
+            <MarkerStyleField
+              value={visual.markerStyle}
+              onChange={(value) => actions.updateVisualSettings({ markerStyle: value })}
+            />
+          </PanelSection>
+        ) : null}
 
-          <MarkerStyleField
-            value={visual.markerStyle}
-            onChange={(value) => actions.updateVisualSettings({ markerStyle: value })}
-          />
+        {activeGroupId === 'output' ? (
+          <PanelSection
+            title="输出"
+            meta={`${output.durationSeconds.toFixed(1)}s`}
+          >
+            <OutputSettingsField
+              aspectRatio={output.aspectRatio}
+              durationSeconds={output.durationSeconds}
+              durationLocked={timeline.timingMode === 'manual'}
+              onAspectRatioChange={(value) => actions.updateOutput({ aspectRatio: value })}
+              onDurationChange={(value) => actions.updateOutput({ durationSeconds: value })}
+              onResolutionTierChange={(value) => {
+                actions.updateOutput({ resolutionTier: value });
+              }}
+              resolutionTier={output.resolutionTier}
+            />
 
-          <OutputSettingsField
-            aspectRatio={output.aspectRatio}
-            durationSeconds={output.durationSeconds}
-            onAspectRatioChange={(value) => actions.updateOutput({ aspectRatio: value })}
-            onDurationChange={(value) => actions.updateOutput({ durationSeconds: value })}
-            onResolutionTierChange={(value) => {
-              actions.updateOutput({ resolutionTier: value });
-            }}
-            resolutionTier={output.resolutionTier}
-          />
-
-          <PreviewOptionsField
-            showClouds={preview.showClouds}
-            showNearbyCities={preview.showNearbyCities}
-            smoothCameraElevation={preview.smoothCameraElevation}
-            onShowCloudsChange={(value) => {
-              actions.updatePreviewSettings({ showClouds: value });
-            }}
-            onShowNearbyCitiesChange={(value) => {
-              actions.updatePreviewSettings({ showNearbyCities: value });
-            }}
-            onSmoothCameraElevationChange={(value) => {
-              actions.updatePreviewSettings({ smoothCameraElevation: value });
-            }}
-          />
-        </PanelSection>
+            <Button
+              className={styles.exportButton}
+              variant="inverted"
+              onClick={onOpenExport}
+            >
+              <Download size={15} />
+              导出视频
+            </Button>
+          </PanelSection>
+        ) : null}
       </div>
 
-      <RouteStatus route={route} />
     </aside>
   );
 }

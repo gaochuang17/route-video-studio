@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styles from './Button.module.css';
 
-type ButtonVariant = 'primary' | 'secondary';
+type ButtonVariant = 'primary' | 'secondary' | 'inverted';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
@@ -14,7 +14,12 @@ export function Button({
   variant = 'secondary',
   ...props
 }: ButtonProps) {
-  const variantClassName = variant === 'primary' ? styles.primary : styles.secondary;
+  const variantClassName =
+    variant === 'primary'
+      ? styles.primary
+      : variant === 'inverted'
+        ? styles.inverted
+        : styles.secondary;
 
   return (
     <button

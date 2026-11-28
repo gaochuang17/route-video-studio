@@ -7,6 +7,9 @@ import {
 } from './routeSampler';
 import {
   convertLngLatToMercator,
+  filterProjectionJumps,
+  getProjectionJumpLimit,
+  getProjectionSafeBox,
   interpolateProjectedPoint,
   simplifyProjectedPoints,
 } from './screenProjection';
@@ -44,6 +47,7 @@ export function routeToPatternedDashedPath(
   const projected = route.geometry.coordinates.map((coordinate) =>
     map.project(coordinate as LngLat),
   );
+  const safeBox = getProjectionSafeBox(map);
   const pattern = patternKm.filter((length) => length > 0);
   const patternTotal = pattern.reduce((total, length) => total + length, 0);
   const boundaryKm = Math.min(
@@ -98,13 +102,18 @@ export function routeToPatternedDashedPath(
     );
 
     // 短虚线段仍然简化端点之间的重复坐标，但端点本身永远是里程锚点。
-    const simplifiedSegment = simplifyProjectedPoints(projectedSegment, 0.25);
+    // 3D 高倍缩放下投影跳点只做段内过滤，保持外层数组的里程索引对齐。
+    const cleanedSegment = filterProjectionJumps(
+      simplifyProjectedPoints(projectedSegment, 0.25),
+      getProjectionJumpLimit(map),
+      safeBox,
+    );
 
-    if (simplifiedSegment.length < 2) {
+    if (cleanedSegment.length < 2) {
       return;
     }
 
-    path += simplifiedSegment
+    path += cleanedSegment
       .map((screen, index) => {
         const command = index === 0 ? 'M' : 'L';
         return `${command}${screen.x.toFixed(2)} ${screen.y.toFixed(2)}`;
