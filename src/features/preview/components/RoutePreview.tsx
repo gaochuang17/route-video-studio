@@ -18,7 +18,7 @@ import { NearbyCityMarkers } from './NearbyCityMarkers';
 import { PreviewStatus } from './PreviewStatus';
 import styles from './RoutePreview.module.css';
 import { usePlaybackClock } from '../hooks/usePlaybackClock';
-import { useMapRuntime } from '../hooks/useMapRuntime';
+import { useMapRuntime, CHINA_OVERVIEW } from '../hooks/useMapRuntime';
 import { useFollowCamera } from '../hooks/useFollowCamera';
 import { useTimelineCamera } from '../hooks/useTimelineCamera';
 import { useRoutePaths } from '../hooks/useRoutePaths';
@@ -174,6 +174,24 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
   const resumeCameraControl = useCallback(() => {
     cameraControlRef.current = true;
   }, []);
+
+  useEffect(() => {
+    if (places.length > 0 || !mapReady) {
+      return;
+    }
+
+    const map = mapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    cameraControlRef.current = true;
+    map.fitBounds(CHINA_OVERVIEW.bounds, {
+      padding: 24,
+      duration: 600,
+    });
+  }, [mapReady, mapRef, places.length]);
 
   const itineraryTimeline = useMemo(() => createProjectTimeline({
     routeLine,

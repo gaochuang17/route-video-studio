@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Loader2, MapPin, Plus, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2, MapPin, Plus, Search, X } from 'lucide-react';
 import animations from '../../../ui/animations.module.css';
 import { searchPlace } from '../services/geocoding';
 import type { GeocodeResult } from '../services/serviceTypes';
@@ -20,17 +20,31 @@ export function PlaceSearch({ onAddPlace }: PlaceSearchProps) {
   const [manualName, setManualName] = useState('');
   const [manualLng, setManualLng] = useState('');
   const [manualLat, setManualLat] = useState('');
+  const searchTokenRef = useRef(0);
+
+  useEffect(() => {
+    if (!query.trim()) {
+      searchTokenRef.current += 1;
+      setResults([]);
+      setSearchError('');
+    }
+  }, [query]);
 
   const runSearch = async () => {
     if (!query.trim() || searching) {
       return;
     }
 
+    const requestId = ++searchTokenRef.current;
     setSearching(true);
     setSearchError('');
 
     try {
       const found = await searchPlace(query.trim());
+      if (requestId !== searchTokenRef.current) {
+        return;
+      }
+
       setResults(found);
 
       if (found.length === 0) {
@@ -39,8 +53,17 @@ export function PlaceSearch({ onAddPlace }: PlaceSearchProps) {
     } catch (error) {
       setSearchError(error instanceof Error ? error.message : '地点搜索失败');
     } finally {
-      setSearching(false);
+      if (requestId === searchTokenRef.current) {
+        setSearching(false);
+      }
     }
+  };
+
+  const clearSearch = () => {
+    searchTokenRef.current += 1;
+    setQuery('');
+    setResults([]);
+    setSearchError('');
   };
 
   const addManualPlace = () => {
@@ -86,6 +109,16 @@ export function PlaceSearch({ onAddPlace }: PlaceSearchProps) {
           }}
           placeholder="搜索城市、景区、地址"
         />
+        {query ? (
+          <IconButton
+            onClick={clearSearch}
+            disabled={searching}
+            title="清空搜索"
+            aria-label="清空搜索"
+          >
+            <X size={16} />
+          </IconButton>
+        ) : null}
         <IconButton
           onClick={() => void runSearch()}
           disabled={searching}

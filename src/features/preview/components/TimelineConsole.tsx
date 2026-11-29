@@ -17,8 +17,6 @@ type TimelineConsoleProps = {
   cameraZoomKeyframes: CameraZoomKeyframe[];
   selection: TimelineSelection | null;
   timingMode: TimelineTimingMode;
-  attribution: string;
-  outputSizeText: string;
   onSeek: (seconds: number) => void;
   onAddKeyframe: () => void;
   onKeyframesChange: (keyframes: CameraZoomKeyframe[]) => void;
@@ -38,8 +36,6 @@ export function TimelineConsole({
   cameraZoomKeyframes,
   selection,
   timingMode,
-  attribution,
-  outputSizeText,
   onSeek,
   onAddKeyframe,
   onKeyframesChange,
@@ -63,10 +59,6 @@ export function TimelineConsole({
         onAddKeyframe={onAddKeyframe}
         onSeek={onSeek}
       />
-
-      <p className={styles.attribution}>
-        地图数据 {attribution} · 路线服务 OSRM · 输出 {outputSizeText}
-      </p>
     </section>
   );
 }

@@ -16,6 +16,15 @@ import {
 } from '../../../lib/mapStyle';
 import { createStyleSignature } from '../lib/mapRuntime';
 
+export const CHINA_OVERVIEW = {
+  bounds: [
+    [73.5, 15.5],
+    [135.5, 53.5],
+  ] as [[number, number], [number, number]],
+  center: [104.5, 35.8] as [number, number],
+  zoom: 3.6,
+};
+
 type UseMapRuntimeOptions = {
   containerRef: RefObject<HTMLDivElement | null>;
   basemapSource: BasemapSource;
@@ -66,8 +75,8 @@ export function useMapRuntime({
     const map = new maplibregl.Map({
       container,
       style: initialBasemap.style,
-      center: [85, 44],
-      zoom: 6,
+      center: CHINA_OVERVIEW.center,
+      zoom: CHINA_OVERVIEW.zoom,
       minZoom: 2,
       maxZoom: initialBasemap.maxZoom,
       bearing: 0,

@@ -86,9 +86,9 @@
 .tracks {
   position: relative;
   display: grid;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
-  padding: var(--space-2) var(--space-2) 6px;
+  padding: var(--space-3) var(--space-2) var(--space-2);
   border: 1px solid rgba(16, 19, 21, 0.8);
   border-radius: var(--radius-field);
   background: var(--pine-deep);
@@ -96,15 +96,25 @@
 
 .ruler {
   position: relative;
-  height: 16px;
+  height: 22px;
   overflow: hidden;
+}
+
+.ruler::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  height: 1px;
+  background: var(--hairline-on-dark);
 }
 
 .tickLabel,
 .tickFirst,
 .tickLast {
   position: absolute;
-  top: 4px;
+  top: 0;
   transform: translateX(-50%);
   color: var(--ink-on-dark-muted);
   font-family: var(--font-data);
@@ -118,10 +128,10 @@
 .tickLast::after {
   content: "";
   position: absolute;
-  bottom: -4px;
+    bottom: -7px;
   left: 50%;
   width: 1px;
-  height: 4px;
+    height: 7px;
   transform: translateX(-50%);
   background: var(--hairline-on-dark-strong);
 }
@@ -149,9 +159,9 @@
 
 .minorTick {
   position: absolute;
-  bottom: 0;
+  bottom: 6px;
   width: 1px;
-  height: 3px;
+  height: 4px;
   background: var(--hairline-on-dark);
 }
 
@@ -165,7 +175,7 @@
   display: grid;
   align-items: center;
   min-width: 2px;
-  min-height: 26px;
+  min-height: 32px;
   padding: 0 4px;
   overflow: hidden;
   border: var(--border-instrument);
@@ -218,7 +228,7 @@
 
 .keyframeTrack {
   position: relative;
-  height: 16px;
+  height: 22px;
   overflow: hidden;
   border: var(--border-instrument);
   border-radius: var(--radius-marker);
@@ -228,7 +238,7 @@
 .keyframeTrack::before {
   content: "";
   position: absolute;
-  inset: 8px 0;
+  inset: 10px 0;
   background: var(--hairline-on-dark);
 }
 

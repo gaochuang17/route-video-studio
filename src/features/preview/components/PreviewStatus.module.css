@@ -33,35 +33,6 @@
   border-color: var(--clay);
 }
 
-.empty {
-  position: absolute;
-  inset: 0;
-  z-index: var(--layer-control);
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-2);
-  padding: var(--space-6);
-  background: var(--glass);
-  color: var(--ink-on-dark);
-  text-align: center;
-  pointer-events: none;
-}
-
-.emptyTitle {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-
-}
-
-.emptyDescription {
-  max-width: 360px;
-  margin: 0;
-  color: var(--ink-on-dark-muted);
-  font-size: var(--text-sm);
-}
-
 :global(.preview-stage[data-atmosphere="night"]) .stats {
   border-color: var(--hairline-on-dark);
   background: var(--glass);

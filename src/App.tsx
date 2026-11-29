@@ -222,8 +222,6 @@ function AppShell() {
           cameraZoomKeyframes={timeline.cameraZoomKeyframes}
           selection={selection}
           timingMode={timeline.timingMode}
-          attribution={attribution}
-          outputSizeText={outputSizeText}
           onSeek={(seconds) => previewRef.current?.seek(seconds)}
           onAddKeyframe={() => previewRef.current?.addKeyframeAtPlayhead()}
           onKeyframesChange={actions.updateCameraZoomKeyframes}
@@ -231,6 +229,12 @@ function AppShell() {
           onTimelineTimingChange={actions.updateTimelineTiming}
         />
       </div>
+
+      <footer className={styles.statusBar}>
+        <span>
+          地图数据 {attribution} · 路线服务 OSRM · 输出 {outputSizeText}
+        </span>
+      </footer>
 
       <ExportDialog
         open={exportController.open}

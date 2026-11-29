@@ -37,15 +37,6 @@ export function PreviewStatus({
           {basemapError}
         </div>
       ) : null}
-
-      {route.status === 'idle' ? (
-        <div className={statusStyles.empty}>
-          <strong className={statusStyles.emptyTitle}>预览区</strong>
-          <p className={statusStyles.emptyDescription}>
-            添加两个以上地点后自动生成路线动画。
-          </p>
-        </div>
-      ) : null}
     </>
   );
 }

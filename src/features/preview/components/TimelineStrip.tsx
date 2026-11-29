@@ -90,7 +90,11 @@ export function TimelineStrip({
     const duration = timeline?.durationSeconds ?? durationSeconds;
 
     if (!Number.isFinite(duration) || duration <= 0) {
-      return { major: [] as number[], minor: [] as number[], decimals: 1 };
+    return {
+      major: [] as number[],
+      minor: [] as number[],
+      decimals: 1,
+    };
     }
 
     let step = RULER_STEPS[RULER_STEPS.length - 1];
@@ -110,10 +114,12 @@ export function TimelineStrip({
     for (let index = 0; index <= majorCount; index += 1) {
       major.push(Number((index * step).toFixed(decimals)));
 
-      const minorTime = (index + 0.5) * step;
+      for (let subdivision = 1; subdivision < 4; subdivision += 1) {
+        const minorTime = (index + subdivision / 4) * step;
 
-      if (minorTime < duration) {
-        minor.push(Number(minorTime.toFixed(decimals)));
+        if (minorTime < duration) {
+          minor.push(Number(minorTime.toFixed(Math.max(decimals, 2))));
+        }
       }
     }
 

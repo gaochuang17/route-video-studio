@@ -5,6 +5,10 @@
   align-items: center;
 }
 
+.searchRow:has(> :nth-child(3)) {
+  grid-template-columns: minmax(0, 1fr) 38px 38px;
+}
+
 .searchRow input,
 .manualAdd input {
   height: 34px;

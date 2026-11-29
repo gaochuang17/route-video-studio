@@ -143,6 +143,7 @@ export function TimelineInspector({
                 <div className={styles.field}>
                   <label>时长</label>
                   <DurationInput
+                    key={`travel-duration:${segment.id}`}
                     value={segment.durationSeconds}
                     minimum={0.1}
                     maximum={30}
@@ -191,6 +192,7 @@ export function TimelineInspector({
                   <div className={styles.field}>
                     <label>停留时长</label>
                     <DurationInput
+                      key={`dwell-duration:${place.id}:${segment.id}`}
                       value={segment.durationSeconds}
                       minimum={0}
                       onChange={(seconds) => onDwellChange(place.id, seconds)}
@@ -218,6 +220,7 @@ export function TimelineInspector({
               <div className={styles.field}>
                 <label>时间</label>
                 <DurationInput
+                    key={`keyframe-time:${keyframe.id}`}
                   value={keyframe.seconds}
                   minimum={0}
                   maximum={timeline.durationSeconds}

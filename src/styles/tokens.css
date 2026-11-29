@@ -88,7 +88,7 @@
   /* Fixed desktop composition; preview ratios override --frame-ratio inline. */
   --manifest-width: 320px;
   --dock-width: 280px;
-  --console-height: 156px;
+  --console-height: 196px;
   --frame-ratio: 16 / 9;
   --app-min-height: 540px;
 
