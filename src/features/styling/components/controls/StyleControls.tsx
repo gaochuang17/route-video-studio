@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { RotateCcw } from 'lucide-react';
 import editorControls from '../editorControls.module.css';
+import resetStyles from './StyleResetButton.module.css';
 
 type ControlClassName = {
   wide?: boolean;
@@ -154,22 +156,16 @@ export function StyleEditorTabs<TabId extends string>({
   activeTab,
   tabs,
   ariaLabel,
-  resetDisabled,
   onTabChange,
-  onReset,
   tabsClassName,
   activeClassName,
-  resetClassName,
 }: {
   activeTab: TabId;
   tabs: Array<{ id: TabId; name: string }>;
   ariaLabel: string;
-  resetDisabled: boolean;
   onTabChange: (tab: TabId) => void;
-  onReset: () => void;
   tabsClassName: string;
   activeClassName: string;
-  resetClassName: string;
 }) {
   return (
     <div className={tabsClassName} role="tablist" aria-label={ariaLabel}>
@@ -185,14 +181,27 @@ export function StyleEditorTabs<TabId extends string>({
           {tab.name}
         </button>
       ))}
-      <button
-        type="button"
-        className={resetClassName}
-        onClick={onReset}
-        disabled={resetDisabled}
-      >
-        重置
-      </button>
     </div>
+  );
+}
+
+export function StyleResetButton({
+  disabled,
+  onClick,
+}: {
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={resetStyles.reset}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label="重置当前样式"
+    >
+      <RotateCcw size={12} aria-hidden="true" />
+      重置
+    </button>
   );
 }

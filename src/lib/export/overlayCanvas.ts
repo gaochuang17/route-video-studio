@@ -1,7 +1,6 @@
 import maplibregl from 'maplibre-gl';
 import { drawRoundRect } from './canvasUtils';
 import type { NearbyCity } from '../nearbyCities';
-import type { ExportSnapshot } from '../exportSnapshot';
 
 export function drawNearbyCities(
   context: CanvasRenderingContext2D,
@@ -58,37 +57,5 @@ export function drawNearbyCities(
     context.fillText(city.name, screen.x, labelY + labelHeight / 2);
   });
 
-  context.restore();
-}
-
-export function drawRouteStatus(
-  context: CanvasRenderingContext2D,
-  snapshot: ExportSnapshot,
-  traveledDistanceKm: number,
-  width: number,
-  height: number,
-) {
-  if (snapshot.routeDistanceKm <= 0) {
-    return;
-  }
-
-  const scaleFactor = width / 1080;
-  const text = `${traveledDistanceKm.toFixed(1)} / ${snapshot.routeDistanceKm.toFixed(1)} km`;
-  const fontSize = 13 * scaleFactor;
-
-  context.save();
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-  const textWidth = context.measureText(text).width;
-  const boxWidth = textWidth + 20 * scaleFactor;
-  const boxHeight = fontSize + 12 * scaleFactor;
-  const boxX = width - 30 * scaleFactor - boxWidth;
-  const boxY = height - 28 * scaleFactor - boxHeight;
-  context.fillStyle = 'rgba(20, 28, 24, 0.72)';
-  drawRoundRect(context, boxX, boxY, boxWidth, boxHeight, 4 * scaleFactor);
-  context.fill();
-  context.fillStyle = '#f7f3e7';
-  context.fillText(text, boxX + boxWidth / 2, boxY + boxHeight / 2);
   context.restore();
 }

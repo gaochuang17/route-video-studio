@@ -48,6 +48,8 @@ const INITIAL_SETTINGS: ProjectSettings = {
     labelAppearance: {},
     vehicleIcon: DEFAULT_VEHICLE_ICON,
     routeAppearance: {},
+  routeShapeMode: 'navigation',
+  routeSimplificationStrength: 'standard',
   },
   preview: {
     showClouds: false,
@@ -143,10 +145,12 @@ export function ProjectSettingsProvider({ children }: {
         ...current,
         visual: {
           ...current.visual,
-          labelAppearance: {
-            ...current.visual.labelAppearance,
-            ...patch,
-          },
+          labelAppearance: Object.keys(patch).length > 0
+            ? {
+              ...current.visual.labelAppearance,
+              ...patch,
+            }
+            : {},
         },
       }));
     },
@@ -159,20 +163,22 @@ export function ProjectSettingsProvider({ children }: {
         ...current,
         visual: {
           ...current.visual,
-          routeAppearance: {
-            planned: {
-              ...current.visual.routeAppearance.planned,
-              ...patch.planned,
-            },
-            traveled: {
-              ...current.visual.routeAppearance.traveled,
-              ...patch.traveled,
-            },
-            effects: {
-              ...current.visual.routeAppearance.effects,
-              ...patch.effects,
-            },
-          },
+          routeAppearance: Object.keys(patch).length > 0
+            ? {
+              planned: {
+                ...current.visual.routeAppearance.planned,
+                ...patch.planned,
+              },
+              traveled: {
+                ...current.visual.routeAppearance.traveled,
+                ...patch.traveled,
+              },
+              effects: {
+                ...current.visual.routeAppearance.effects,
+                ...patch.effects,
+              },
+            }
+            : {},
         },
       }));
     },

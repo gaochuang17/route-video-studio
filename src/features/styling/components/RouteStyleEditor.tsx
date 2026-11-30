@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { resolveRouteAppearance } from '../../../lib/routeAppearance';
 import type { RouteAppearanceOverride } from '../../../types';
 import { StyleEditorTabs } from './controls/StyleControls';
+import { StyleResetButton } from './controls/StyleControls';
 import styles from './RouteStyleEditor.module.css';
 import { PlannedRoutePanel } from './route/PlannedRoutePanel';
 import { RouteEffectsPanel } from './route/RouteEffectsPanel';
@@ -55,17 +56,21 @@ export function RouteStyleEditor({
     <div className={styles.editor}>
       <RouteEditorPreview theme={theme} />
 
-      <StyleEditorTabs
-        activeTab={tab}
-        tabs={tabs}
-        ariaLabel="路线设置"
-        resetDisabled={!isCustom}
-        onTabChange={setTab}
-        onReset={() => onAppearanceChange({})}
-        tabsClassName={styles.tabs}
-        activeClassName={styles.active}
-        resetClassName={styles.reset}
-      />
+      <div className={styles.toolbar}>
+        <StyleEditorTabs
+          activeTab={tab}
+          tabs={tabs}
+          ariaLabel="路线设置"
+          onTabChange={setTab}
+          tabsClassName={styles.tabs}
+          activeClassName={styles.active}
+        />
+
+        <StyleResetButton
+          disabled={!isCustom}
+          onClick={() => onAppearanceChange({})}
+        />
+      </div>
 
       {tab === 'planned' ? (
         <PlannedRoutePanel theme={theme.planned} onPlannedChange={updatePlanned} />

@@ -9,10 +9,15 @@
 .stopCard {
   display: grid;
   gap: 4px;
-  padding: 7px var(--space-2) 8px;
+  padding: var(--space-2);
   border: var(--border-instrument);
   border-radius: var(--radius-control);
-  background: var(--glass);
+  background: color-mix(in srgb, var(--pine-deep) 92%, transparent);
+  transition: border-color var(--motion-fast);
+}
+
+.stopCard:hover {
+  border-color: var(--hairline-on-dark-strong);
 }
 
 .stopHeader {
@@ -27,7 +32,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--ink-on-dark);
+  border: 1px solid var(--hairline-on-dark-strong);
   border-radius: 50%;
   background: transparent;
   color: var(--ink-on-dark);
@@ -35,14 +40,9 @@
   font-size: 0.62rem;
 }
 
-.placeList li:first-child .placeIndex {
-  border-color: var(--ink-on-dark);
-  color: var(--ink-on-dark);
-}
-
 .placeList li:last-child .placeIndex {
-  border-color: var(--signal-strong);
-  color: var(--signal-strong);
+  border-color: rgba(232, 163, 61, 0.62);
+  color: var(--signal);
 }
 
 .stopToggle {

@@ -12,6 +12,7 @@
 .searchRow input,
 .manualAdd input {
   height: 34px;
+  min-width: 0;
 }
 
 .formError {
@@ -48,7 +49,13 @@
 }
 
 .results button:hover {
-  border-color: var(--ink-on-dark);
+  border-color: var(--hairline-on-dark-strong);
+  background: var(--pine-soft);
+}
+
+.results button:active {
+  border-color: rgba(232, 163, 61, 0.48);
+  background: color-mix(in srgb, var(--signal) 8%, var(--pine-deep));
 }
 
 .results strong {
@@ -79,9 +86,13 @@
 }
 
 .manualAdd summary {
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
-  color: var(--ink-on-dark-muted);
+  min-height: 30px;
+  color: var(--ink-on-dark);
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
 .manualAdd summary::-webkit-details-marker {
@@ -107,6 +118,7 @@
 .manualAdd input {
   width: 100%;
   margin-bottom: var(--space-2);
+  border-radius: var(--radius-control);
 }
 
 .coordinateRow {

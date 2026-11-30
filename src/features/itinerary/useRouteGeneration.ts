@@ -4,8 +4,17 @@ import { createRouteLine } from '../../lib/geo';
 import { fetchDrivingRoute } from './services/drivingRoute';
 import { createStraightRoute } from './services/straightRoute';
 import type { Place, RouteLine, RouteState } from '../../types';
+import { createDisplayRouteLine } from '../../lib/routeShape';
+import type {
+  RouteShapeMode,
+  RouteSimplificationStrength,
+} from '../../lib/routeShape';
 
-export function useRouteGeneration(places: Place[]) {
+export function useRouteGeneration(
+  places: Place[],
+  routeShapeMode: RouteShapeMode = 'navigation',
+  simplificationStrength: RouteSimplificationStrength = 'standard',
+) {
   // 只用坐标顺序生成请求签名：顺序改变时重新请求，仅改名不会重复请求。
   const routeSignature = places
     .map((place) => place.lngLat.join(','))
@@ -59,9 +68,25 @@ export function useRouteGeneration(places: Place[]) {
     // places is needed for the request body; the signature avoids renames triggering it.
   }, [routeSignature]);
 
-  const routeLine = useMemo(
+  const exactRouteLine = useMemo(
     () => (route.geometry ? createRouteLine(route.geometry) : null),
     [route.geometry],
+  );
+  const routeLine = useMemo(
+    () => exactRouteLine
+      ? createDisplayRouteLine({
+        routeLine: exactRouteLine,
+        places,
+        routeShapeMode,
+        simplificationStrength,
+      })
+      : null,
+    [
+      exactRouteLine,
+      places,
+      routeShapeMode,
+      simplificationStrength,
+    ],
   );
 
   const routeDistanceKm = useMemo(() => {

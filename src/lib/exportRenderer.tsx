@@ -23,7 +23,7 @@ import {
 import { drawClouds } from './export/cloudCanvas';
 import { loadExportAssets, createRendererAssets } from './export/assets';
 import { createExportEncoder } from './export/encoder';
-import { drawNearbyCities, drawRouteStatus } from './export/overlayCanvas';
+import { drawNearbyCities } from './export/overlayCanvas';
 import { drawRouteAndVehicle } from './export/routeCanvas';
 import { createExportMap, sleep, waitForMapIdle } from './export/session';
 import {
@@ -302,14 +302,6 @@ async function exportRouteToVideo(
           canvas.height,
         );
       }
-
-      drawRouteStatus(
-        context,
-        snapshot,
-        traveledDistanceKm,
-        canvas.width,
-        canvas.height,
-      );
 
       const frame = new VideoFrame(canvas, {
         timestamp: Math.round(frameIndex * 1_000_000 / settings.fps),

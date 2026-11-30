@@ -7,7 +7,9 @@ import type {
   LabelAppearance,
   MarkerStyle,
   QuickPreset,
+  RouteShapeMode,
   ResolutionTier,
+  RouteSimplificationStrength,
   RouteAppearanceOverride,
   VehicleIcon,
   ViewMode,
@@ -38,6 +40,8 @@ export type VisualSettings = {
   labelAppearance: Partial<LabelAppearance>;
   vehicleIcon: VehicleIcon;
   routeAppearance: RouteAppearanceOverride;
+  routeShapeMode: RouteShapeMode;
+  routeSimplificationStrength: RouteSimplificationStrength;
 };
 
 export type PreviewSettings = {

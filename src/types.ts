@@ -149,6 +149,10 @@ export type ViewMode = 'flat' | 'overhead' | 'side';
 /** 镜头模式只决定预览相机如何运动，不改变底图、视角和路线样式。 */
 export type CameraMode = 'overview' | 'follow' | 'cinematic';
 
+export type RouteShapeMode = 'navigation' | 'simplified';
+
+export type RouteSimplificationStrength = 'light' | 'standard' | 'high';
+
 export type RouteLineStyle = 'solid' | 'dashed' | 'dotted';
 export type RouteColorMode = 'solid' | 'gradient' | 'comet';
 

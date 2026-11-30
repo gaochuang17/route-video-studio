@@ -62,7 +62,11 @@ function AppShell() {
     actions,
   } = useProjectSettings();
 
-  const { route, routeLine, routeDistanceKm } = useRouteGeneration(places);
+  const { route, routeLine, routeDistanceKm } = useRouteGeneration(
+    places,
+    visual.routeShapeMode,
+    visual.routeSimplificationStrength,
+  );
   const exportController = useVideoExport();
   const playbackTimeline = useMemo(() => createProjectTimeline({
     routeLine,

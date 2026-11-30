@@ -6,10 +6,10 @@
 }
 
 .fieldHeading {
+  color: var(--ink-on-dark-muted);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.04em;
-  color: var(--ink-on-dark);
 }
 
 .fieldHint {

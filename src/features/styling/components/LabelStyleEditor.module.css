@@ -4,7 +4,6 @@
   padding-top: var(--space-3);
   border-top: 1px dashed var(--hairline-on-dark);
 }
-
 .preview {
   display: flex;
   align-items: center;
@@ -28,9 +27,16 @@
   }
 }
 
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) 58px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   align-items: end;
 }
@@ -60,10 +66,4 @@
   border-bottom-color: var(--ink-on-dark);
   color: var(--ink-on-dark);
   font-weight: var(--weight-semibold);
-}
-
-.reset {
-  border-color: var(--border-instrument);
-  border-radius: var(--radius-control);
-  background: transparent;
 }

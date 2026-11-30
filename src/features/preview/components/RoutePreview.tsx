@@ -537,8 +537,6 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
 
               <PreviewStatus
                 route={route}
-                routeDistanceKm={routeDistanceKm}
-                traveledDistanceKm={traveledDistanceKm}
                 styleLoading={styleLoading}
                 basemapError={basemapError}
               />

@@ -1,13 +1,20 @@
 .editor {
   display: grid;
   gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--hairline-on-dark);
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  border-top: 1px solid var(--hairline-on-dark);
+  border-left: 1px solid var(--hairline-on-dark);
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: end;
 }
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 58px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
   align-items: end;
 }
@@ -37,11 +44,4 @@
   border-bottom-color: var(--ink-on-dark);
   color: var(--ink-on-dark);
   font-weight: var(--weight-semibold);
-}
-
-.reset {
-  margin: 0;
-  border-color: var(--border-instrument);
-  border-radius: var(--radius-control);
-  background: transparent;
 }

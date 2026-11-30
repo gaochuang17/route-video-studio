@@ -3,6 +3,7 @@ import { DEFAULT_LABEL_STYLE, StopLabelBody } from '../../../graphics/StopLabel'
 import { resolveLabelTheme } from '../../../lib/labelThemes';
 import type { LabelAppearance } from '../../../types';
 import { StyleEditorTabs } from './controls/StyleControls';
+import { StyleResetButton } from './controls/StyleControls';
 import styles from './LabelStyleEditor.module.css';
 import { LabelBadgePanel } from './label/LabelBadgePanel';
 import { LabelEffectPanel } from './label/LabelEffectPanel';
@@ -65,17 +66,21 @@ export function LabelStyleEditor({
         </div>
       </div>
 
-      <StyleEditorTabs
-        activeTab={tab}
-        tabs={tabs}
-        ariaLabel="标签设置"
-        resetDisabled={!isCustom}
-        onTabChange={setTab}
-        onReset={() => onAppearanceChange({})}
-        tabsClassName={styles.tabs}
-        activeClassName={styles.active}
-        resetClassName={styles.reset}
-      />
+      <div className={styles.toolbar}>
+        <StyleEditorTabs
+          activeTab={tab}
+          tabs={tabs}
+          ariaLabel="标签设置"
+          onTabChange={setTab}
+          tabsClassName={styles.tabs}
+          activeClassName={styles.active}
+        />
+
+        <StyleResetButton
+          disabled={!isCustom}
+          onClick={() => onAppearanceChange({})}
+        />
+      </div>
 
       {tab === 'text' ? (
         <LabelTextPanel theme={theme} onLabelChange={update} />
