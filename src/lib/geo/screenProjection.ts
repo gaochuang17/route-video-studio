@@ -1,5 +1,127 @@
 import type { LngLat } from '../../types';
 
+export type ProjectedScreenPoint = {
+  x: number;
+  y: number;
+  /** False when the location is behind the perspective camera. */
+  inFront: boolean;
+};
+
+type PointLike = {
+  x: number;
+  y: number;
+};
+
+type TerrainLike = {
+  getElevationForLngLatZoom?: (
+    // MapLibre's public LngLat class is structurally stricter than the plain
+    // object accepted by its runtime conversion helpers.
+    lngLat: any,
+    zoom: number,
+  ) => number;
+};
+
+type TransformLike = {
+  tileZoom: number;
+  worldSize: number;
+  pixelMatrix?: ArrayLike<number>;
+  pixelMatrix3D?: ArrayLike<number>;
+  locationCoordinate: (
+    lngLat: any,
+  ) => { x: number; y: number };
+};
+
+type ProjectionMapLike = {
+  project: (lngLat: [number, number]) => { x: number; y: number };
+  terrain?: TerrainLike;
+  transform?: TransformLike;
+};
+
+export function projectToScreen(
+  map: ProjectionMapLike,
+  coordinates: [number, number],
+): ProjectedScreenPoint {
+  const fallback = map.project(coordinates);
+  const transform = map.transform;
+
+  if (
+    !Number.isFinite(fallback.x) ||
+    !Number.isFinite(fallback.y)
+  ) {
+    return {
+      x: fallback.x,
+      y: fallback.y,
+      inFront: false,
+    };
+  }
+
+  if (
+    !transform?.locationCoordinate ||
+    !Number.isFinite(transform.worldSize) ||
+    transform.worldSize <= 0
+  ) {
+    return {
+      x: fallback.x,
+      y: fallback.y,
+      inFront: true,
+    };
+  }
+
+  try {
+    const terrain = map.terrain;
+    const matrix = terrain
+      ? transform.pixelMatrix3D
+      : transform.pixelMatrix;
+
+    if (!matrix || matrix.length !== 16) {
+      return {
+        x: fallback.x,
+        y: fallback.y,
+        inFront: true,
+      };
+    }
+
+    const coordinate = transform.locationCoordinate({
+      lng: coordinates[0],
+      lat: coordinates[1],
+    });
+    const elevation = terrain?.getElevationForLngLatZoom
+      ? terrain.getElevationForLngLatZoom(
+        { lng: coordinates[0], lat: coordinates[1] },
+        transform.tileZoom,
+      )
+      : 0;
+    const worldX = coordinate.x * transform.worldSize;
+    const worldY = coordinate.y * transform.worldSize;
+
+    // GL matrices are column-major: [x, y, z, w] = matrix * [px, py, m, 1].
+    const clipX = matrix[0] * worldX +
+      matrix[4] * worldY +
+      matrix[8] * elevation +
+      matrix[12];
+    const clipY = matrix[1] * worldX +
+      matrix[5] * worldY +
+      matrix[9] * elevation +
+      matrix[13];
+    const clipW = matrix[3] * worldX +
+      matrix[7] * worldY +
+      matrix[11] * elevation +
+      matrix[15];
+
+    return {
+      x: clipX / clipW,
+      y: clipY / clipW,
+      inFront: clipW > 1e-6,
+    };
+  } catch {
+    return {
+      x: fallback.x,
+      y: fallback.y,
+      inFront: true,
+    };
+  }
+}
+
 export function convertLngLatToMercator(lngLat: LngLat): { x: number; y: number } {
   const [lng, latitude] = lngLat;
   const boundedLatitude = Math.max(
@@ -58,10 +180,10 @@ function squaredSegmentDistance(
   return offsetX * offsetX + offsetY * offsetY;
 }
 
-export function simplifyProjectedPoints(
-  points: Array<{ x: number; y: number }>,
+export function simplifyProjectedPoints<TypePoint extends PointLike>(
+  points: Array<TypePoint>,
   tolerancePx: number,
-): Array<{ x: number; y: number }> {
+): Array<TypePoint> {
   if (points.length <= 2) {
     return points;
   }
@@ -115,8 +237,9 @@ const INFINITE_SAFE_BOX: ProjectionSafeBox = {
 
 export function getProjectionSafeBox(map: any): ProjectionSafeBox {
   const canvas = map?.getCanvas?.();
-  const width = Number(canvas?.width);
-  const height = Number(canvas?.height);
+  // map.project() returns CSS pixels; canvas.width is the device-pixel buffer.
+  const width = Number(canvas?.clientWidth);
+  const height = Number(canvas?.clientHeight);
 
   if (
     !Number.isFinite(width) ||
@@ -144,33 +267,34 @@ export function getProjectionSafeBox(map: any): ProjectionSafeBox {
  * 3D 相机高倍缩放时，相机后方的远端路线点会被透视投影镜像或放大到屏幕之外，
  * 在折线里形成距离异常的“跳点”。
  *
- * 处理策略：
- * 1. 丢弃非有限坐标与安全框之外的极端投影；
- * 2. 按跳变阈值把剩余点切成若干连续段；
- * 3. 只保留最后一段——它包含折线终点（已行驶路径的车辆当前位置、
- *    全路线的目的地方向），桥接直线和相机后方的镜像段都会被丢弃。
+ * 处理策略：先丢弃相机后方、非有限和安全框外的投影，
+ * 再按跳变阈值拆成多条互不桥接的连续路径。
  */
-export function filterProjectionJumps(
-  points: Array<{ x: number; y: number }>,
+export function splitProjectionRuns(
+  points: Array<ProjectedScreenPoint>,
   maxJumpPx: number,
   safeBox: ProjectionSafeBox = INFINITE_SAFE_BOX,
-): Array<{ x: number; y: number }> {
+): Array<Array<ProjectedScreenPoint>> {
   const safePoints = points.filter(
     (point) =>
       Number.isFinite(point.x) &&
       Number.isFinite(point.y) &&
+      point.inFront &&
       point.x >= safeBox.minX &&
       point.x <= safeBox.maxX &&
       point.y >= safeBox.minY &&
       point.y <= safeBox.maxY,
   );
 
-  if (safePoints.length <= 2) {
-    return safePoints;
-  }
+  const runs: Array<Array<ProjectedScreenPoint>> = [];
+  let currentRun: Array<ProjectedScreenPoint> = [];
 
-  let currentRun: Array<{ x: number; y: number }> = [];
-  let lastRun: Array<{ x: number; y: number }> = [];
+  const endRun = () => {
+    if (currentRun.length >= 2) {
+      runs.push(currentRun);
+    }
+    currentRun = [];
+  };
 
   for (let index = 0; index < safePoints.length; index += 1) {
     const point = safePoints[index];
@@ -180,10 +304,7 @@ export function filterProjectionJumps(
       : 0;
 
     if (previous && jump > maxJumpPx) {
-      if (currentRun.length >= 2) {
-        lastRun = currentRun;
-      }
-
+      endRun();
       currentRun = [point];
       continue;
     }
@@ -191,17 +312,35 @@ export function filterProjectionJumps(
     currentRun.push(point);
   }
 
-  if (currentRun.length >= 2) {
-    lastRun = currentRun;
-  }
+  endRun();
+  return runs.filter((run) => run.length >= 2);
+}
 
-  return lastRun;
+export function filterProjectionJumps(
+  points: Array<ProjectedScreenPoint>,
+  maxJumpPx: number,
+  safeBox: ProjectionSafeBox = INFINITE_SAFE_BOX,
+): Array<ProjectedScreenPoint> {
+  return splitProjectionRuns(points, maxJumpPx, safeBox).at(-1) ?? [];
+}
+
+export function projectionRunsToPath(
+  runs: Array<Array<ProjectedScreenPoint>>,
+): string {
+  return runs
+    .map((run) => run
+      .map((screen, index) => {
+        const command = index === 0 ? 'M' : 'L';
+        return `${command}${screen.x.toFixed(2)} ${screen.y.toFixed(2)}`;
+      })
+      .join(' '))
+    .join(' ');
 }
 
 export function getProjectionJumpLimit(map: any): number {
   const canvas = map?.getCanvas?.();
-  const width = Number(canvas?.width);
-  const height = Number(canvas?.height);
+  const width = Number(canvas?.clientWidth);
+  const height = Number(canvas?.clientHeight);
 
   if (
     !Number.isFinite(width) ||

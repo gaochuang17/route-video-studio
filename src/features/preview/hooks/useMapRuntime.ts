@@ -32,6 +32,7 @@ type UseMapRuntimeOptions = {
   viewMode: ViewMode;
   showBasemapLabels: boolean;
   aspectRatio: AspectRatio;
+  cameraPitchOverrideRef: { current: { active: boolean; value: number | null } };
 };
 
 export function useMapRuntime({
@@ -41,6 +42,7 @@ export function useMapRuntime({
   viewMode,
   showBasemapLabels,
   aspectRatio,
+  cameraPitchOverrideRef,
 }: UseMapRuntimeOptions) {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -81,6 +83,7 @@ export function useMapRuntime({
       maxZoom: initialBasemap.maxZoom,
       bearing: 0,
       pitch: 0,
+      maxPitch: 85,
       // 开启平移和缩放；倾斜只由视角模式控制，避免手动姿态破坏构图。
       interactive: true,
       dragPan: true,
@@ -228,6 +231,11 @@ export function useMapRuntime({
 
     const rendering = resolveViewModeRendering(viewMode);
     applyRouteTerrain(map, viewMode);
+
+    // Pitch 关键帧和停留微动拥有更高优先级；这里不能把自定义姿态拉回视角档位。
+    if (cameraPitchOverrideRef.current.active) {
+      return;
+    }
 
     if (Math.abs(map.getPitch() - rendering.pitch) > 0.2) {
       map.easeTo({ pitch: rendering.pitch, duration: 360 });

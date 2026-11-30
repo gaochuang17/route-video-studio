@@ -17,6 +17,7 @@ import type {
   RouteLine,
   ViewMode,
 } from '../../../types';
+import { projectToScreen } from '../../../lib/geo/screenProjection';
 
 type StopRoutePosition = {
   place: Place;
@@ -78,7 +79,9 @@ export function useAutoLabelLayout({
       animationFrame = window.requestAnimationFrame(() => {
         const routePoints = (
           routeLine.geometry.coordinates as Array<[number, number]>
-        ).map((coordinates) => map.project(coordinates));
+        ).map((coordinates) => projectToScreen(map, coordinates))
+          .filter((point) => point.inFront && Number.isFinite(point.x) &&
+            Number.isFinite(point.y));
 
         if (routePoints.length < 2) {
           return;
@@ -99,19 +102,28 @@ export function useAutoLabelLayout({
         );
         const clearanceTarget =
           (78 + routeRenderWidth / 2) * routeScaleFactor;
-        const projectedStops = stopRoutePositions.map(({ routePoint }) =>
-          map.project(routePoint.geometry.coordinates as [number, number]),
+        const projectedStops = stopRoutePositions.map((stop, stopIndex) => {
+          const screen = projectToScreen(
+            map,
+            stop.routePoint.geometry.coordinates as [number, number],
+          );
+
+          return { stop, stopIndex, screen };
+        }).filter((item) =>
+          item.screen.inFront &&
+          Number.isFinite(item.screen.x) &&
+          Number.isFinite(item.screen.y)
         );
-        const stopBoxes = projectedStops.map((point, index) => {
+        const stopBoxes = projectedStops.map(({ screen, stopIndex }) => {
           const radius = 13 * routeScaleFactor;
 
           return {
-            index,
+            index: stopIndex,
             box: {
-              minX: point.x - radius,
-              maxX: point.x + radius,
-              minY: point.y - radius,
-              maxY: point.y + radius,
+              minX: screen.x - radius,
+              maxX: screen.x + radius,
+              minY: screen.y - radius,
+              maxY: screen.y + radius,
             } satisfies ScreenBox,
           };
         });
@@ -123,14 +135,13 @@ export function useAutoLabelLayout({
         const occupiedLabels: ScreenBox[] = [];
         const nextPlacements: Record<string, LabelPlacement> = {};
 
-        projectedStops.forEach((point, index) => {
-          const labelNode = labelNodes[index];
+        projectedStops.forEach(({ stop, stopIndex, screen: point }) => {
+          const labelNode = labelNodes[stopIndex];
           const estimatedWidth =
-            stopRoutePositions[index].place.name.length * 12 * routeScaleFactor +
+            stop.place.name.length * 12 * routeScaleFactor +
             42 * routeScaleFactor;
           const labelWidth = labelNode?.offsetWidth || estimatedWidth;
           const labelHeight = labelNode?.offsetHeight || 38 * routeScaleFactor;
-          const stop = stopRoutePositions[index];
           const placement =
             stop.place.labelPlacement ??
             chooseRouteAwareLabelPlacement({
@@ -145,7 +156,7 @@ export function useAutoLabelLayout({
               clearanceTarget,
               occupiedLabels,
               stopBoxes,
-              stopIndex: index,
+              stopIndex,
             });
 
           nextPlacements[stop.place.id] = placement;

@@ -7,11 +7,14 @@ import {
 } from './routeSampler';
 import {
   convertLngLatToMercator,
-  filterProjectionJumps,
+  projectToScreen,
+  projectionRunsToPath,
   getProjectionJumpLimit,
   getProjectionSafeBox,
   interpolateProjectedPoint,
   simplifyProjectedPoints,
+  splitProjectionRuns,
+  type ProjectedScreenPoint,
 } from './screenProjection';
 
 /**
@@ -45,9 +48,14 @@ export function routeToPatternedDashedPath(
   endDistanceKm = sampler.totalDistanceKm,
 ): string {
   const projected = route.geometry.coordinates.map((coordinate) =>
-    map.project(coordinate as LngLat),
+    projectToScreen(map, coordinate as LngLat),
   );
   const safeBox = getProjectionSafeBox(map);
+  const continuousRuns = splitProjectionRuns(
+    projected,
+    getProjectionJumpLimit(map),
+    safeBox,
+  );
   const pattern = patternKm.filter((length) => length > 0);
   const patternTotal = pattern.reduce((total, length) => total + length, 0);
   const boundaryKm = Math.min(
@@ -64,13 +72,17 @@ export function routeToPatternedDashedPath(
     return '';
   }
 
-  let projectedLength = 0;
-  for (let index = 1; index < projected.length; index += 1) {
-    projectedLength += Math.hypot(
-      projected[index].x - projected[index - 1].x,
-      projected[index].y - projected[index - 1].y,
-    );
-  }
+  const projectedLength = continuousRuns.reduce(
+    (length, run) => length + run.slice(1).reduce(
+      (runLength, point, index) =>
+        runLength + Math.hypot(
+          point.x - run[index].x,
+          point.y - run[index].y,
+        ),
+      0,
+    ),
+    0,
+  );
 
   if (!Number.isFinite(projectedLength) || projectedLength < 1) {
     return '';
@@ -81,8 +93,25 @@ export function routeToPatternedDashedPath(
     const endPoint = locateRouteDistance(sampler, endKm);
     const startIndex = startPoint.segmentIndex;
     const endIndex = endPoint.segmentIndex;
-    const projectedSegment = [
-      interpolateProjectedPoint(
+    const interpolateScreenPoint = (
+      start: ProjectedScreenPoint,
+      end: ProjectedScreenPoint,
+      ratio: number,
+    ): ProjectedScreenPoint => ({
+      ...interpolateProjectedPoint(start, end, ratio),
+      inFront: true,
+    });
+
+    if (
+      projected
+        .slice(startIndex, endIndex + 2)
+        .some((point) => !point.inFront)
+    ) {
+      return;
+    }
+
+    const projectedSegment: Array<ProjectedScreenPoint> = [
+      interpolateScreenPoint(
         projected[startIndex],
         projected[startIndex + 1],
         startPoint.ratio,
@@ -94,7 +123,7 @@ export function routeToPatternedDashedPath(
     }
 
     projectedSegment.push(
-      interpolateProjectedPoint(
+      interpolateScreenPoint(
         projected[endIndex],
         projected[endIndex + 1],
         endPoint.ratio,
@@ -102,23 +131,18 @@ export function routeToPatternedDashedPath(
     );
 
     // 短虚线段仍然简化端点之间的重复坐标，但端点本身永远是里程锚点。
-    // 3D 高倍缩放下投影跳点只做段内过滤，保持外层数组的里程索引对齐。
-    const cleanedSegment = filterProjectionJumps(
+    // 一个虚线段跨越相机平面时整段跳过，避免用异常投影桥接路线。
+    const cleanedSegment = splitProjectionRuns(
       simplifyProjectedPoints(projectedSegment, 0.25),
       getProjectionJumpLimit(map),
       safeBox,
     );
 
-    if (cleanedSegment.length < 2) {
+    if (cleanedSegment.length === 0) {
       return;
     }
 
-    path += cleanedSegment
-      .map((screen, index) => {
-        const command = index === 0 ? 'M' : 'L';
-        return `${command}${screen.x.toFixed(2)} ${screen.y.toFixed(2)}`;
-      })
-      .join(' ');
+    path += projectionRunsToPath(cleanedSegment);
     path += ' ';
   };
 

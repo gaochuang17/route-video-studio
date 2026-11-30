@@ -32,7 +32,8 @@ export type ScreenPoint = { x: number; y: number };
 export type StopScreenPosition = {
   place: ExportSnapshot['places'][number];
   alongKm: number;
-  screen: maplibregl.Point;
+  screen: ScreenPoint;
+  inFront: boolean;
   placement: LabelPlacement;
   progressRatio: number;
 };

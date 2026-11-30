@@ -4,6 +4,7 @@ import type maplibregl from 'maplibre-gl';
 import type { Feature, Point } from 'geojson';
 import type { LabelPlacement, Place, RouteLine } from '../../../types';
 import type { NearbyCity } from '../../../lib/nearbyCities';
+import { projectToScreen } from '../../../lib/geo/screenProjection';
 import { chooseViewportLabelPlacement } from '../lib/labelLayout';
 
 export type StopRoutePosition = {
@@ -74,11 +75,12 @@ export function usePreviewProjection({
     }
 
     return stopRoutePositions.map(({ place, alongKm, routePoint }) => {
-      const screen = map.project(
+      const screen = projectToScreen(
+        map,
         routePoint.geometry.coordinates as [number, number],
       );
 
-      if (!isFiniteScreenPoint(screen)) {
+      if (!screen.inFront || !isFiniteScreenPoint(screen)) {
         return null;
       }
 
@@ -120,17 +122,19 @@ export function usePreviewProjection({
 
     return nearbyCities
       .map((city) => {
-        const screen = map.project(city.lngLat);
+        const screen = projectToScreen(map, city.lngLat);
 
         return {
           ...city,
           x: screen.x,
           y: screen.y,
+        inFront: screen.inFront,
         };
       })
       .filter(
         (city) =>
           isFiniteScreenPoint(city) &&
+          city.inFront &&
           city.x >= -24 &&
           city.x <= previewWidth + 24 &&
           city.y >= -24 &&
@@ -151,11 +155,12 @@ export function usePreviewProjection({
       return null;
     }
 
-    const screen = map.project(
+    const screen = projectToScreen(
+      map,
       currentPoint.geometry.coordinates as [number, number],
     );
 
-    if (!isFiniteScreenPoint(screen)) {
+    if (!screen.inFront || !isFiniteScreenPoint(screen)) {
       return null;
     }
 

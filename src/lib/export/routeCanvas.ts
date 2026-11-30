@@ -17,6 +17,7 @@ import type { ResolvedRouteAppearance } from '../../types';
 import { withAlpha } from './canvasUtils';
 import type { RouteSampler } from '../geo';
 import type { RendererAssets } from './types';
+import { projectToScreen } from '../geo/screenProjection';
 
 export function drawRouteAndVehicle(
   context: CanvasRenderingContext2D,
@@ -151,9 +152,17 @@ export function drawRouteAndVehicle(
   }
 
   const currentPoint = sampleRoutePoint(sampler, traveledDistanceKm);
-  const screen = map.project(
+  const screen = projectToScreen(
+    map,
     currentPoint.geometry.coordinates as [number, number],
   );
+  if (
+    !screen.inFront ||
+    !Number.isFinite(screen.x) ||
+    !Number.isFinite(screen.y)
+  ) {
+    return;
+  }
   const bearing = routeBearingAt(sampler, traveledDistanceKm) - map.getBearing();
   const image = assets.vehicleImages.get(snapshot.vehicleIcon);
 

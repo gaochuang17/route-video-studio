@@ -176,6 +176,17 @@ export function useFollowCamera({
     }
 
     const rendering = resolveViewModeRendering(viewMode);
+    if (progress <= 0) {
+      const firstStation = followCameraPath.stations[0];
+      map.jumpTo({
+        center: [firstStation.center[0], firstStation.center[1]],
+        zoom: followCameraPath.zoom,
+        bearing: FOLLOW_CAMERA_BEARING,
+        pitch: rendering.pitch,
+      });
+      return;
+    }
+
     const smoothCenter = sampleFollowCameraCenter(
       followCameraPath,
       traveledDistanceKm,

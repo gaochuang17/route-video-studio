@@ -1,6 +1,7 @@
 import maplibregl from 'maplibre-gl';
 import { drawRoundRect } from './canvasUtils';
 import type { NearbyCity } from '../nearbyCities';
+import { projectToScreen } from '../geo/screenProjection';
 
 export function drawNearbyCities(
   context: CanvasRenderingContext2D,
@@ -16,8 +17,9 @@ export function drawNearbyCities(
   context.textBaseline = 'middle';
 
   cities.forEach((city) => {
-    const screen = map.project(city.lngLat);
+    const screen = projectToScreen(map, city.lngLat);
     if (
+      !screen.inFront ||
       screen.x < -32 ||
       screen.x > width + 32 ||
       screen.y < -32 ||

@@ -17,10 +17,11 @@ type UseTimelineCameraOptions = {
   timeline: ItineraryTimeline | null;
   dwellCameraMotion: boolean;
   enabled?: boolean;
+  cameraPitchOverrideRef: { current: { active: boolean; value: number | null } };
 };
 
 /**
- * 自定义镜头轨道是最高优先级：只在播放时间变化或关键帧变化时接管 zoom，
+ * 自定义镜头轨道是最高优先级：只在播放时间变化或关键帧变化时接管镜头，
  * 用户在静止状态下手动缩放不会被重复拉回关键帧。
  */
 export function useTimelineCamera({
@@ -31,6 +32,7 @@ export function useTimelineCamera({
   timeline,
   dwellCameraMotion,
   enabled = true,
+  cameraPitchOverrideRef,
 }: UseTimelineCameraOptions) {
   const cameraMotion = useMemo(
     () => sampleCameraMotion(cameraZoomKeyframes, elapsedSeconds),
@@ -48,6 +50,11 @@ export function useTimelineCamera({
     ? ''
     : `${elapsedSeconds.toFixed(4)}:${JSON.stringify(cameraMotion)}:${JSON.stringify(dwellMotion)}`;
   const appliedSignatureRef = useRef('');
+
+  cameraPitchOverrideRef.current = {
+    active: cameraMotion?.pitch !== undefined || dwellMotion !== null,
+    value: cameraMotion?.pitch ?? null,
+  };
 
   useEffect(() => {
     const map = mapRef.current;

@@ -95,6 +95,7 @@ export async function createExportMap(
       maxZoom: resolved.maxZoom,
       bearing: 0,
       pitch: 0,
+      maxPitch: 85,
       interactive: false,
       attributionControl: false,
       fadeDuration: 0,

@@ -148,6 +148,10 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
   const followCameraReadyRef = useRef(false);
   const followCameraTransitionUntilRef = useRef(0);
   const smoothedElevationRef = useRef<number[] | null>(null);
+  const cameraPitchOverrideRef = useRef({
+    active: false,
+    value: null as number | null,
+  });
   const {
     basemapError,
     basemapMaxZoomRef,
@@ -164,11 +168,14 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
     containerRef,
     showBasemapLabels,
     viewMode,
+    cameraPitchOverrideRef,
   });
 
   const resetFollowCamera = useCallback(() => {
     cameraControlRef.current = true;
-    followCameraReadyRef.current = false;
+    // 时间轴 scrubbing 是确定性的逐帧定位，不应重新进入 450ms 过渡窗口；
+    // 否则路线覆盖层先更新，相机要等过渡结束才追上播放头。
+    followCameraReadyRef.current = true;
     followCameraTransitionUntilRef.current = 0;
   }, []);
   const resumeCameraControl = useCallback(() => {
@@ -352,6 +359,7 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
     elapsedSeconds,
     timeline: itineraryTimeline,
     dwellCameraMotion,
+    cameraPitchOverrideRef,
   });
 
   const {

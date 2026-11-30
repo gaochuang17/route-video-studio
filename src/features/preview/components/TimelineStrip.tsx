@@ -36,7 +36,7 @@ const KIND_NAMES: Record<TimelineSegment['kind'], string> = {
   dwell: '停留',
 };
 
-const RULER_STEPS = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
+const RULER_STEPS = [0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
 
 function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
@@ -100,7 +100,7 @@ export function TimelineStrip({
     let step = RULER_STEPS[RULER_STEPS.length - 1];
 
     for (const candidate of RULER_STEPS) {
-      if (duration / candidate <= 7) {
+      if (duration / candidate <= 16) {
         step = candidate;
         break;
       }
@@ -224,6 +224,12 @@ export function TimelineStrip({
           </button>
         </div>
 
+        <div className={styles.readout} role="status" aria-live="off">
+          <strong>{elapsedSeconds.toFixed(1)}s</strong>
+          <span>/</span>
+          <span>{duration.toFixed(1)}s</span>
+        </div>
+
         <strong className={styles.total}>
           总时长 {duration.toFixed(1)}s
         </strong>
@@ -296,9 +302,20 @@ export function TimelineStrip({
                 aria-label={`${getSegmentTitle(segment, placeNames)}，${segment.durationSeconds.toFixed(1)}秒`}
                 title={`${getSegmentTitle(segment, placeNames)} · ${segment.durationSeconds.toFixed(1)}s`}
               >
-                <span className={styles.segmentLabel}>
-                  {ratio > 0.14 ? getSegmentTitle(segment, placeNames) : ''}
-                </span>
+                {segment.kind === 'dwell' || ratio > 0.14 ? (
+                  <span className={styles.segmentContent}>
+                    <span className={styles.segmentLabel}>
+                      {getSegmentTitle(segment, placeNames)}
+                    </span>
+                    <span className={styles.segmentDuration}>
+                      {segment.durationSeconds.toFixed(1)}s
+                    </span>
+                  </span>
+                ) : (
+                  <span className={styles.segmentDuration}>
+                    {segment.durationSeconds.toFixed(1)}s
+                  </span>
+                )}
               </button>
             );
           }) : (

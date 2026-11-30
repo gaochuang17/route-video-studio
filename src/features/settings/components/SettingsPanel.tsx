@@ -134,6 +134,11 @@ export function SettingsPanel({
   const scenePresetMeta = quickPreset
     ? getQuickPresetName(quickPreset)
     : '自定义';
+  const scenePresetSummary = [
+    getBasemapSourceName(map.basemapSource),
+    getAtmosphereName(map.atmosphere),
+    getViewModeName(map.viewMode),
+  ].join(' · ');
   const sceneMeta = getBasemapSourceName(map.basemapSource);
   const atmosphereMeta = getAtmosphereName(map.atmosphere);
   const cameraMeta = `${getViewModeName(map.viewMode)} · ${getCameraModeName(map.cameraMode)}`;
@@ -208,7 +213,11 @@ export function SettingsPanel({
         {activeGroupId === 'scene' ? (
           <div className={styles.settingsLayout}>
             <SettingsGroup icon={Sparkles} title="场景预设" meta={scenePresetMeta}>
-              <QuickPresetField value={quickPreset} onChange={actions.changeQuickPreset} />
+              <QuickPresetField
+                value={quickPreset}
+                compositionSummary={scenePresetSummary}
+                onChange={actions.changeQuickPreset}
+              />
             </SettingsGroup>
 
             <SettingsGroup icon={Layers} title="底图" meta={sceneMeta}>

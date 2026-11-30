@@ -6,7 +6,11 @@ import type { ExportSnapshot } from '../exportSnapshot';
 import { chooseLabelPlacement, drawRoundRect, withAlpha } from './canvasUtils';
 import { LABEL_GAP } from './types';
 import type { RouteSampler } from '../geo';
-import type { RendererAssets, StopScreenPosition } from './types';
+import type {
+  RendererAssets,
+  StopScreenPosition,
+} from './types';
+import { projectToScreen } from '../geo/screenProjection';
 
 export function createStopPositions(
   map: maplibregl.Map,
@@ -17,12 +21,18 @@ export function createStopPositions(
 ): StopScreenPosition[] {
   const scaleFactor = width / 1080;
   const routePoints = (snapshot.routeLine.geometry.coordinates as [number, number][])
-    .map((coordinates) => map.project(coordinates));
+    .map((coordinates) => projectToScreen(map, coordinates))
+    .filter((point) =>
+      point.inFront &&
+      Number.isFinite(point.x) &&
+      Number.isFinite(point.y)
+    );
 
   return snapshot.places.map((place) => {
     const alongKm = distanceAlongRoute(snapshot.routeLine, place.lngLat);
     const routePoint = sampleRoutePoint(sampler, alongKm);
-    const screen = map.project(
+    const screen = projectToScreen(
+      map,
       routePoint.geometry.coordinates as [number, number],
     );
     const estimatedWidth = place.name.length * 12 * scaleFactor + 42 * scaleFactor;
@@ -32,6 +42,7 @@ export function createStopPositions(
       place,
       alongKm,
       screen,
+      inFront: screen.inFront,
       placement: place.labelPlacement ?? chooseLabelPlacement(
         screen,
         routePoints,
@@ -59,6 +70,10 @@ export function drawStopMarkers(
 
   context.save();
   stopPositions.forEach((stop, index) => {
+    if (!stop.inFront) {
+      return;
+    }
+
     const markerStyle = stop.place.markerStyle ?? snapshot.markerStyle;
 
     if (markerStyle === 'dot') {
@@ -125,6 +140,10 @@ export function drawStopLabels(
   context.textBaseline = 'middle';
 
   stopPositions.forEach((stop, index) => {
+    if (!stop.inFront) {
+      return;
+    }
+
     const approachRange: [number, number] = stop.progressRatio <= 0.001
       ? [0, 1]
       : [
