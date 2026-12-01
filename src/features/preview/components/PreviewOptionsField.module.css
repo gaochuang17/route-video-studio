@@ -1,5 +1,77 @@
 .options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  min-width: 0;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: var(--space-1) var(--space-2);
+  border-top: var(--border-instrument);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.option:first-child {
+  border-top: 0;
+}
+
+.option:hover {
+  background: color-mix(in srgb, var(--pine-soft) 42%, transparent);
+}
+
+.optionActive {
+  background: color-mix(in srgb, var(--signal) 7%, transparent);
+}
+
+.optionActive:hover {
+  background: color-mix(in srgb, var(--signal) 11%, transparent);
+}
+
+.optionIcon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: var(--border-instrument);
+  border-radius: var(--radius-field);
+  background: var(--pine-soft);
+  color: var(--ink-on-dark-muted);
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.optionActive .optionIcon {
+  border-color: color-mix(in srgb, var(--signal) 42%, transparent);
+  background: color-mix(in srgb, var(--signal) 18%, var(--pine-soft));
+  color: var(--signal);
+}
+
+.optionCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionLabel {
+  color: var(--on-dark-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.optionActive .optionLabel {
+  color: var(--chalk);
+}
+
+.optionDescription {
+  color: var(--ink-on-dark-muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
 }

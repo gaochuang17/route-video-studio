@@ -53,6 +53,7 @@ import type {
   VehicleIcon,
 } from '../../../types';
 import { getAspectRatioOption } from '../../../lib/outputFormats';
+import { getCameraResolutionScale } from '../../../lib/camera/renderScale';
 import {
   resolveRouteAppearance,
 } from '../../../lib/routeAppearance';
@@ -343,6 +344,7 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
     overviewPadding,
     previewHeight: previewSize.height,
     previewWidth: previewSize.width,
+    aspectRatio: aspectProfile.ratio,
     progress,
     routeLine,
     routeSampler,
@@ -357,6 +359,7 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
     mapReady,
     cameraZoomKeyframes,
     elapsedSeconds,
+    renderWidth: previewSize.width,
     timeline: itineraryTimeline,
     dwellCameraMotion,
     cameraPitchOverrideRef,
@@ -387,11 +390,18 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
     const zoom = map
       ? Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), map.getZoom()))
       : 10;
+    const logicalZoom = Math.max(
+      2,
+      Math.min(
+        22,
+        zoom - Math.log2(getCameraResolutionScale(previewSize.width)),
+      ),
+    );
 
     const keyframe: CameraZoomKeyframe = {
       id: crypto.randomUUID(),
       seconds: elapsedSeconds,
-      zoom,
+      zoom: logicalZoom,
       easing: 'smooth',
     };
 

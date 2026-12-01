@@ -8,12 +8,14 @@ import {
   type CameraZoomKeyframe,
   type ItineraryTimeline,
 } from '../../../lib/timeline';
+import { toRenderZoom } from '../../../lib/camera/renderScale';
 
 type UseTimelineCameraOptions = {
   mapRef: RefObject<maplibregl.Map | null>;
   mapReady: boolean;
   cameraZoomKeyframes: CameraZoomKeyframe[];
   elapsedSeconds: number;
+  renderWidth: number;
   timeline: ItineraryTimeline | null;
   dwellCameraMotion: boolean;
   enabled?: boolean;
@@ -29,6 +31,7 @@ export function useTimelineCamera({
   mapReady,
   cameraZoomKeyframes,
   elapsedSeconds,
+  renderWidth,
   timeline,
   dwellCameraMotion,
   enabled = true,
@@ -87,7 +90,10 @@ export function useTimelineCamera({
       center: nextCamera.center,
       zoom: Math.min(
         map.getMaxZoom(),
-        Math.max(map.getMinZoom(), nextCamera.zoom),
+        Math.max(
+          map.getMinZoom(),
+          toRenderZoom(nextCamera.zoom, renderWidth),
+        ),
       ),
       bearing: nextCamera.bearing,
       pitch: Math.min(85, Math.max(0, nextCamera.pitch)),

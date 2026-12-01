@@ -7,9 +7,16 @@ import {
 } from '../followCamera';
 import { createOverviewBounds, type NearbyCity } from '../nearbyCities';
 import { resolveViewModeRendering } from '../mapStyle';
+import {
+  getCameraResolutionScale,
+  getLogicalViewport,
+  toRenderCamera,
+} from '../camera/renderScale';
 import type { ExportSnapshot } from '../exportSnapshot';
 import type { RouteSampler } from '../geo';
-import { getOutputSize } from '../outputFormats';
+import {
+  getAspectRatioOption,
+} from '../outputFormats';
 import type {
   CameraInstruction,
   ExportMapSession,
@@ -17,23 +24,40 @@ import type {
 } from './types';
 import { waitForMapIdle } from './session';
 
+export function jumpToRenderCamera(
+  map: maplibregl.Map,
+  camera: {
+    center: maplibregl.LngLat | { lng: number; lat: number };
+    zoom: number;
+    bearing: number;
+    pitch: number;
+  },
+  renderWidth: number,
+) {
+  const renderCamera = toRenderCamera(camera, renderWidth);
+
+  map.jumpTo({
+    ...renderCamera,
+    zoom: Math.min(
+      map.getMaxZoom(),
+      Math.max(map.getMinZoom(), renderCamera.zoom),
+    ),
+  });
+}
+
 export function getOverviewCamera(
   map: maplibregl.Map,
   snapshot: ExportSnapshot,
   cities: NearbyCity[],
   width: number,
-  height: number,
 ) {
-  const option = getOutputSize(
-    snapshot.settings.aspectRatio,
-    snapshot.settings.resolutionTier,
-  );
-  const aspect = option.width / option.height;
+  const aspectProfile = getAspectRatioOption(snapshot.settings.aspectRatio);
+  const logicalViewport = getLogicalViewport(aspectProfile.ratio);
   const safe = {
-    top: height * (aspect >= 16 / 9 ? 0.148 : 0.155),
-    right: width * (aspect >= 16 / 9 ? 0.0677 : 0.1),
-    bottom: height * (aspect >= 16 / 9 ? 0.125 : 0.14),
-    left: width * (aspect >= 16 / 9 ? 0.0625 : 0.1),
+    top: logicalViewport.height * aspectProfile.safePadding.top,
+    right: logicalViewport.width * aspectProfile.safePadding.right,
+    bottom: logicalViewport.height * aspectProfile.safePadding.bottom,
+    left: logicalViewport.width * aspectProfile.safePadding.left,
   };
   const camera = map.cameraForBounds(
     createOverviewBounds(snapshot.routeLine, cities),
@@ -55,7 +79,11 @@ export function getOverviewCamera(
 
   return {
     center,
-    zoom: camera?.zoom ?? map.getZoom(),
+    zoom: camera
+      ? (camera.zoom ?? map.getZoom()) -
+        Math.log2(getCameraResolutionScale(width))
+      : map.getZoom() -
+        Math.log2(getCameraResolutionScale(width)),
     bearing: 0,
     pitch: resolveViewModeRendering(snapshot.viewMode).pitch,
   } satisfies CameraInstruction;
@@ -85,13 +113,20 @@ export function createExportCameraPath(
   map: maplibregl.Map,
   sampler: RouteSampler,
   overview: CameraInstruction,
+  snapshot: ExportSnapshot,
   width: number,
-  height: number,
 ) {
+  const aspectProfile = getAspectRatioOption(snapshot.settings.aspectRatio);
+  const logicalViewport = getLogicalViewport(aspectProfile.ratio);
+  const scaleAdjustment = Math.log2(getCameraResolutionScale(width));
+
   return createFollowCameraPath(sampler, {
-    followZoom: Math.min(map.getMaxZoom() - 0.2, overview.zoom + 1),
-    viewportWidth: width,
-    viewportHeight: height,
+    followZoom: Math.min(
+      map.getMaxZoom() - 0.2 - scaleAdjustment,
+      overview.zoom + 1,
+    ),
+    viewportWidth: logicalViewport.width,
+    viewportHeight: logicalViewport.height,
   });
 }
 
@@ -105,6 +140,7 @@ export async function warmExportTiles(options: {
   signal: AbortSignal;
   onStage: ExportRendererOptions['onStage'];
   totalFrames: number;
+  width: number;
 }) {
   const {
     session,
@@ -115,11 +151,12 @@ export async function warmExportTiles(options: {
     signal,
     onStage,
     totalFrames,
+    width,
   } = options;
   const { map } = session;
 
   onStage?.('正在加载全景底图', 0, totalFrames);
-  map.jumpTo(overview);
+  jumpToRenderCamera(map, overview, width);
   await waitForMapIdle(map, signal, 10000);
 
   if (snapshot.cameraMode === 'overview' || sampler.totalDistanceKm <= 0) {
@@ -154,7 +191,11 @@ export async function warmExportTiles(options: {
       0,
       totalFrames,
     );
-    map.jumpTo(getFollowCamera(cameraPath, traveledDistanceKm, snapshot.viewMode));
+    jumpToRenderCamera(
+      map,
+      getFollowCamera(cameraPath, traveledDistanceKm, snapshot.viewMode),
+      width,
+    );
     await waitForMapIdle(map, signal, 7000);
   }
 }

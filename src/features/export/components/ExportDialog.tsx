@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Download, Film, Loader2, X } from 'lucide-react';
+import { AlertTriangle, Check, Download, Film, Loader2, X } from 'lucide-react';
 import type {
   AspectRatio,
   BasemapApiKeys,
@@ -17,8 +17,6 @@ import {
   type ExportCapability,
 } from '../../../lib/exportConfig';
 import { formatOutputSize } from '../../../lib/outputFormats';
-import { Button } from '../../../ui/Button';
-import { IconButton } from '../../../ui/IconButton';
 import type { ExportProgress } from '../useVideoExport';
 import styles from './ExportDialog.module.css';
 
@@ -42,6 +40,12 @@ type ExportDialogProps = {
 
 const CINEMATIC_TAIL_SECONDS = 4;
 
+const CAMERA_MODE_NAMES: Record<ExportDialogProps['cameraMode'], string> = {
+  overview: '全景视角',
+  follow: '跟随视角',
+  cinematic: '电影视角',
+};
+
 function formatBytes(bytes: number) {
   if (bytes >= 1024 * 1024 * 1024) {
     return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
@@ -56,6 +60,9 @@ function formatClock(seconds: number) {
     .toString()
     .padStart(2, '0')}`;
 }
+
+const cx = (...classes: Array<string | false | undefined>) =>
+  classes.filter(Boolean).join(' ');
 
 export function ExportDialog({
   open,
@@ -151,6 +158,9 @@ export function ExportDialog({
     (capability.mp4Supported || capability.webmSupported) &&
     !isRunning,
   );
+  const bitrateLabel = estimates.bitrateBps / 1_000_000 > 1
+    ? `${(estimates.bitrateBps / 1_000_000).toFixed(1)} Mbps`
+    : `${Math.round(estimates.bitrateBps / 1000)} Kbps`;
   const percent = progress.totalFrames > 0
     ? Math.min(100, Math.round((progress.currentFrame / progress.totalFrames) * 100))
     : 0;
@@ -169,95 +179,137 @@ export function ExportDialog({
     >
       <section className={styles.dialog}>
         <header className={styles.header}>
-          <div>
+          <div className={styles.heading}>
+            <span className={styles.eyebrow}>Export render</span>
             <h2 className={styles.title}>
               <Film size={18} />
               导出视频
             </h2>
             <p className={styles.subtitle}>
-              {projectName || '未命名路线'} · {formatOutputSize(aspectRatio, resolutionTier)}
+              {projectName || '未命名路线'} · {CAMERA_MODE_NAMES[cameraMode]} ·{' '}
+              {formatOutputSize(aspectRatio, resolutionTier)}
             </p>
           </div>
-          <IconButton onClick={onClose} disabled={isRunning} title="关闭">
+          <button
+            type="button"
+            className={styles.closeButton}
+            onClick={onClose}
+            disabled={isRunning}
+            title="关闭"
+            aria-label="关闭导出弹窗"
+          >
             <X size={16} />
-          </IconButton>
+          </button>
         </header>
 
         <div className={styles.body}>
-          <div className={styles.summary}>
+          <dl className={styles.summary}>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>输出画幅</span>
-              <strong className={styles.summaryValue}>
+              <dt className={styles.summaryLabel}>输出尺寸</dt>
+              <dd className={styles.summaryValue}>
                 {formatOutputSize(exportSettings.aspectRatio, exportSettings.resolutionTier)}
-              </strong>
+              </dd>
             </div>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>渲染时长</span>
-              <strong className={styles.summaryValue}>{formatClock(renderDuration)}</strong>
+              <dt className={styles.summaryLabel}>渲染时长</dt>
+              <dd className={styles.summaryValue}>{formatClock(renderDuration)}</dd>
             </div>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>帧数</span>
-              <strong className={styles.summaryValue}>{estimates.frameCount}</strong>
+              <dt className={styles.summaryLabel}>渲染帧数</dt>
+              <dd className={styles.summaryValue}>{estimates.frameCount}</dd>
             </div>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>预计大小</span>
-              <strong className={styles.summaryValue}>{formatBytes(estimates.estimatedBytes)}</strong>
+              <dt className={styles.summaryLabel}>预计大小</dt>
+              <dd className={styles.summaryValue}>{formatBytes(estimates.estimatedBytes)}</dd>
             </div>
-          </div>
+          </dl>
 
-          <div className={styles.settingsGrid}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>格式</span>
-              <select
-                value={exportSettings.format}
-                disabled={isRunning}
-                onChange={(event) =>
-                  onSettingsChange({
-                    ...exportSettings,
-                    format: event.target.value as ExportSettings['format'],
-                  })
-                }
-              >
-                {EXPORT_FORMAT_OPTIONS.map((option) => (
-                  <option
-                    key={option.id}
-                    value={option.id}
-                    disabled={option.id === 'mp4' ? !capability?.mp4Supported : !capability?.webmSupported}
-                  >
-                    {option.name} · {option.description}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className={styles.settings}>
+            <div className={styles.settingsGrid}>
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>导出格式</span>
+                <div
+                  className={`${styles.optionGrid} ${styles.optionGrid2}`}
+                  role="radiogroup"
+                  aria-label="导出格式"
+                >
+                  {EXPORT_FORMAT_OPTIONS.map((option) => {
+                    const selected = exportSettings.format === option.id;
+                    const supported = option.id === 'mp4'
+                      ? capability?.mp4Supported
+                      : capability?.webmSupported;
 
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>帧率</span>
-              <select
-                value={exportSettings.fps}
-                disabled={isRunning}
-                onChange={(event) =>
-                  onSettingsChange({
-                    ...exportSettings,
-                    fps: Number(event.target.value) as ExportSettings['fps'],
-                  })
-                }
-              >
-                {EXPORT_FPS_OPTIONS.map((fps) => (
-                  <option key={fps} value={fps}>{fps} fps</option>
-                ))}
-              </select>
-            </label>
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={cx(styles.optionCard, selected && styles.selected)}
+                        disabled={isRunning || !supported}
+                        onClick={() => onSettingsChange({
+                          ...exportSettings,
+                          format: option.id,
+                        })}
+                        role="radio"
+                        aria-checked={selected}
+                        title={option.description}
+                      >
+                        <strong>{option.name}</strong>
+                        <small>{option.description}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            <div className={`${styles.field} ${styles.span2}`}>
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>帧率</span>
+                <div
+                  className={`${styles.optionGrid} ${styles.optionGrid3}`}
+                  role="radiogroup"
+                  aria-label="帧率"
+                >
+                  {EXPORT_FPS_OPTIONS.map((fps) => {
+                    const selected = exportSettings.fps === fps;
+
+                    return (
+                      <button
+                        key={fps}
+                        type="button"
+                        className={cx(
+                          styles.optionCard,
+                          styles.compactOption,
+                          selected && styles.selected,
+                        )}
+                        disabled={isRunning}
+                        onClick={() => onSettingsChange({ ...exportSettings, fps })}
+                        role="radio"
+                        aria-checked={selected}
+                      >
+                        <strong>{fps}</strong>
+                        <small>fps</small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.field}>
               <span className={styles.fieldLabel}>画质</span>
-              <div className={styles.qualityGrid}>
+              <div
+                className={styles.qualityGrid}
+                role="radiogroup"
+                aria-label="画质"
+              >
                 {EXPORT_QUALITY_OPTIONS.map((option) => (
                   <button
                     key={option.id}
                     type="button"
+                    className={cx(styles.qualityCard, exportSettings.quality === option.id && styles.selected)}
                     disabled={isRunning}
-                    className={`${styles.qualityCard}${exportSettings.quality === option.id ? ` ${styles.selected}` : ''}`}
                     onClick={() => onSettingsChange({ ...exportSettings, quality: option.id })}
+                    role="radio"
+                    aria-checked={exportSettings.quality === option.id}
                   >
                     <strong>{option.name}</strong>
                     <small>{option.description}</small>
@@ -266,6 +318,13 @@ export function ExportDialog({
               </div>
             </div>
           </div>
+
+          {!routeReady ? (
+            <p className={styles.warning}>
+              <AlertTriangle size={15} />
+              路线尚未生成，生成后才能开始导出。
+            </p>
+          ) : null}
 
           {unsupportedReason ? (
             <p className={styles.warning}>
@@ -308,7 +367,10 @@ export function ExportDialog({
               </div>
               <div className={styles.progressTrack}>
                 <div
-                  className={progress.phase === 'failed' ? styles.error : undefined}
+                  className={cx(
+                    styles.progressFill,
+                    progress.phase === 'failed' && styles.error,
+                  )}
                   style={{ width: `${progress.phase === 'rendering' ? percent : 8}%` }}
                 />
               </div>
@@ -316,7 +378,10 @@ export function ExportDialog({
           ) : null}
 
           {progress.phase === 'completed' ? (
-            <p className={styles.success}>视频已保存到浏览器下载目录。</p>
+            <p className={styles.success}>
+              <Check size={15} />
+              视频已保存到浏览器下载目录。
+            </p>
           ) : null}
           {progress.phase === 'failed' && progress.message ? (
             <p className={styles.warning}>
@@ -328,18 +393,26 @@ export function ExportDialog({
 
         <footer className={styles.footer}>
           <span className={styles.footnote}>
-            {selectedFormat?.name} · {estimates.bitrateBps / 1_000_000 > 1
-              ? `${(estimates.bitrateBps / 1_000_000).toFixed(1)} Mbps`
-              : `${Math.round(estimates.bitrateBps / 1000)} Kbps`}
+            {selectedFormat?.name} · {bitrateLabel} · {estimates.frameCount} frames
           </span>
           <div className={styles.footerActions}>
-            <Button onClick={onCancel} disabled={!isRunning}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={onCancel}
+              disabled={!isRunning}
+            >
               取消导出
-            </Button>
-            <Button variant="primary" onClick={onStart} disabled={!canStart}>
+            </button>
+            <button
+              type="button"
+              className={styles.startButton}
+              onClick={onStart}
+              disabled={!canStart}
+            >
               {isRunning ? <Loader2 className={styles.spinner} size={16} /> : <Download size={16} />}
               {isRunning ? '导出中' : '开始导出'}
-            </Button>
+            </button>
           </div>
         </footer>
       </section>

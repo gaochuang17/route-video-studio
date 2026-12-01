@@ -90,3 +90,51 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 50%;
   background: var(--paper-bright);
 }
+
+/* Instrument switches: every binary checkbox shares one state language. */
+input[type="checkbox"] {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  min-width: 36px;
+  margin: 0;
+  padding: 0;
+  border: var(--border-instrument);
+  border-radius: 999px;
+  appearance: none;
+  background: var(--pine-deep);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink-on-dark-muted);
+  transform: translateX(0);
+  transition:
+    transform var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+input[type="checkbox"]:checked::before {
+  background: var(--signal-ink);
+  transform: translateX(16px);
+}
+
+input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}

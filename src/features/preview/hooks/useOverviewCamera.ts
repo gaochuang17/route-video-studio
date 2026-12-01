@@ -4,6 +4,10 @@ import type maplibregl from 'maplibre-gl';
 import type { AspectRatioOption } from '../../../lib/outputFormats';
 import { createOverviewBounds, type NearbyCity } from '../../../lib/nearbyCities';
 import { resolveViewModeRendering } from '../../../lib/mapStyle';
+import {
+  CINEMATIC_ENDPOINT_HOLD_SECONDS,
+  CINEMATIC_REVEAL_SECONDS,
+} from '../../../lib/camera/cinematicTiming';
 import type { CameraMode, RouteLine, ViewMode } from '../../../types';
 
 type UseOverviewCameraOptions = {
@@ -113,9 +117,9 @@ export function useOverviewCamera({
 
     const revealTimer = window.setTimeout(() => {
       if (cameraControlRef.current) {
-        fitMapOverview(3200);
+        fitMapOverview(CINEMATIC_REVEAL_SECONDS * 1000);
       }
-    }, 520);
+    }, CINEMATIC_ENDPOINT_HOLD_SECONDS * 1000);
 
     return () => window.clearTimeout(revealTimer);
   }, [cameraControlRef, cameraMode, fitMapOverview, mapRef, progress]);

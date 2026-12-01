@@ -20,6 +20,11 @@ import {
   getOverviewCamera,
   warmExportTiles,
 } from './export/camera';
+import {
+  CINEMATIC_ENDPOINT_HOLD_SECONDS,
+  CINEMATIC_REVEAL_SECONDS,
+} from './camera/cinematicTiming';
+import { jumpToRenderCamera } from './export/camera';
 import { drawClouds } from './export/cloudCanvas';
 import { loadExportAssets, createRendererAssets } from './export/assets';
 import { createExportEncoder } from './export/encoder';
@@ -42,7 +47,6 @@ import {
   applyCameraMotion,
   createDwellCameraMotion,
   sampleCameraMotion,
-  sampleCameraZoom,
 } from './timeline';
 
 async function exportRouteToVideo(
@@ -54,6 +58,7 @@ async function exportRouteToVideo(
     settings.aspectRatio,
     settings.resolutionTier,
   );
+  const { width } = outputSize;
   const totalDuration = snapshot.durationSeconds +
     (snapshot.cameraMode === 'cinematic' ? CINEMATIC_TAIL_SECONDS : 0);
   const totalFrames = getExportFrameCount(totalDuration, settings.fps);
@@ -106,7 +111,6 @@ async function exportRouteToVideo(
       snapshot,
       visibleCities,
       outputSize.width,
-      outputSize.height,
     );
     const cameraPath = snapshot.cameraMode === 'overview'
       ? null
@@ -114,8 +118,8 @@ async function exportRouteToVideo(
         map,
         sampler,
         overview,
+        snapshot,
         outputSize.width,
-        outputSize.height,
       );
 
     await warmExportTiles({
@@ -127,6 +131,7 @@ async function exportRouteToVideo(
       signal: options.signal,
       onStage: options.onStage,
       totalFrames,
+      width,
     });
 
     // 平稳相机高度：瓦片加载完成后沿轨道采样 DEM 并平滑，供逐帧覆盖相机高度。
@@ -158,10 +163,6 @@ async function exportRouteToVideo(
       );
       const travelProgress = timelineSample.travelProgress;
       const traveledDistanceKm = sampler.totalDistanceKm * travelProgress;
-      const cameraZoomOverride = sampleCameraZoom(
-        snapshot.cameraZoomKeyframes,
-        timelineSample.elapsedSeconds,
-      );
       const cameraMotion = sampleCameraMotion(
         snapshot.cameraZoomKeyframes,
         timelineSample.elapsedSeconds,
@@ -171,16 +172,17 @@ async function exportRouteToVideo(
         : null;
 
       if (snapshot.cameraMode === 'overview') {
-        map.jumpTo({
-          ...applyCameraMotion(
+        jumpToRenderCamera(
+          map,
+          applyCameraMotion(
             overview,
             {
               ...cameraMotion,
-              zoom: cameraZoomOverride ?? cameraMotion?.zoom,
             },
             dwellCameraMotion,
           ),
-        });
+          width,
+        );
       } else {
         const followBase = getFollowCamera(
           cameraPath,
@@ -192,7 +194,6 @@ async function exportRouteToVideo(
             followBase,
             {
               ...cameraMotion,
-              zoom: cameraZoomOverride ?? cameraMotion?.zoom,
             },
             dwellCameraMotion,
           ),
@@ -213,16 +214,18 @@ async function exportRouteToVideo(
           snapshot.cameraMode === 'follow' ||
           virtualTime <= snapshot.durationSeconds
         ) {
-          map.jumpTo(follow);
+          jumpToRenderCamera(map, follow, width);
         } else {
-          const tailRatio = easeOutCubic(
-            Math.min(
-              1,
-              (virtualTime - snapshot.durationSeconds) /
-                CINEMATIC_TAIL_SECONDS,
-            ),
+          const tailSeconds = virtualTime - snapshot.durationSeconds;
+          // Match the preview's endpoint hold before fitMapOverview(3200).
+          const revealSeconds = Math.max(
+            0,
+            tailSeconds - CINEMATIC_ENDPOINT_HOLD_SECONDS,
           );
-          map.jumpTo({
+          const tailRatio = easeOutCubic(
+            Math.min(1, revealSeconds / CINEMATIC_REVEAL_SECONDS),
+          );
+          jumpToRenderCamera(map, {
             center: new maplibregl.LngLat(
               follow.center.lng +
                 (overview.center.lng - follow.center.lng) * tailRatio,
@@ -232,7 +235,7 @@ async function exportRouteToVideo(
             zoom: follow.zoom + (overview.zoom - follow.zoom) * tailRatio,
             bearing: follow.bearing,
             pitch: follow.pitch + (overview.pitch - follow.pitch) * tailRatio,
-          });
+          }, width);
         }
       }
 

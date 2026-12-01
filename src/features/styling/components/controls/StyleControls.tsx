@@ -11,6 +11,10 @@ function controlClass(base: string, { wide = false }: ControlClassName = {}) {
   return wide ? `${base} ${editorControls.span2}` : base;
 }
 
+function formatControlValue(value: number) {
+  return Number(value.toFixed(2)).toString();
+}
+
 export function StyleControlGrid({ children }: { children: ReactNode }) {
   return <div className={editorControls.controlGrid}>{children}</div>;
 }
@@ -32,13 +36,13 @@ export function StyleToggle({
     <label
       className={controlClass(editorControls.toggle, { wide })}
     >
+      <span className={editorControls.toggleLabel}>{children}</span>
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
-      {children}
     </label>
   );
 }
@@ -65,7 +69,9 @@ export function StyleSelect<Value extends string | number = string>({
 }) {
   return (
     <label className={controlClass(editorControls.control, { wide })}>
-      {label}
+      <span className={editorControls.controlHead}>
+        <span className={editorControls.controlLabel}>{label}</span>
+      </span>
       <select
         value={value}
         disabled={disabled}
@@ -106,7 +112,12 @@ export function StyleColorField({
 
   return (
     <label className={controlClass(editorControls.control, { wide })}>
-      {label}
+      <span className={editorControls.controlHead}>
+        <span className={editorControls.controlLabel}>{label}</span>
+        <span className={editorControls.controlValue}>
+          {editableValue.toUpperCase()}
+        </span>
+      </span>
       <input
         type="color"
         value={editableValue}
@@ -138,7 +149,12 @@ export function StyleSlider({
 }) {
   return (
     <label className={controlClass(editorControls.control, { wide })}>
-      {label}
+      <span className={editorControls.controlHead}>
+        <span className={editorControls.controlLabel}>{label}</span>
+        <span className={editorControls.controlValue}>
+          {formatControlValue(value)}
+        </span>
+      </span>
       <input
         type="range"
         min={min}

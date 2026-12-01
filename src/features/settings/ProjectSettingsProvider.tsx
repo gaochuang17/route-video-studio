@@ -52,10 +52,10 @@ const INITIAL_SETTINGS: ProjectSettings = {
   routeSimplificationStrength: 'standard',
   },
   preview: {
+    smoothCameraElevation: true,
+    dwellCameraMotion: false,
     showClouds: false,
     showNearbyCities: false,
-    smoothCameraElevation: false,
-    dwellCameraMotion: false,
   },
   timeline: {
     timingMode: 'auto',

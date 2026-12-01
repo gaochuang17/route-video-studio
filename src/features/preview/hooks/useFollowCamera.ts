@@ -13,6 +13,11 @@ import type { RouteSampler } from '../../../lib/geo';
 import { createOverviewBounds } from '../../../lib/nearbyCities';
 import { resolveViewModeRendering } from '../../../lib/mapStyle';
 import { easeOutCubic } from '../../../lib/animation';
+import {
+  getCameraResolutionScale,
+  getLogicalViewport,
+  toRenderZoom,
+} from '../../../lib/camera/renderScale';
 import type {
   BasemapApiKeys,
   BasemapSource,
@@ -42,6 +47,7 @@ type UseFollowCameraOptions = {
   routeSampler: RouteSampler | null;
   previewWidth: number;
   previewHeight: number;
+  aspectRatio: number;
   overviewCities: NearbyCity[];
   overviewPadding: OverviewPadding;
   cameraMode: CameraMode;
@@ -65,6 +71,7 @@ export function useFollowCamera({
   routeSampler,
   previewWidth,
   previewHeight,
+  aspectRatio,
   overviewCities,
   overviewPadding,
   cameraMode,
@@ -92,28 +99,41 @@ export function useFollowCamera({
       return null;
     }
 
+    const cameraScale = getCameraResolutionScale(previewWidth);
+    const logicalViewport = getLogicalViewport(aspectRatio);
+    const logicalPadding = {
+      top: overviewPadding.top / cameraScale,
+      right: overviewPadding.right / cameraScale,
+      bottom: overviewPadding.bottom / cameraScale,
+      left: overviewPadding.left / cameraScale,
+    };
     const overviewCamera = map.cameraForBounds(
       createOverviewBounds(routeLine, overviewCities),
       {
-        padding: overviewPadding,
+        padding: logicalPadding,
         bearing: 0,
         pitch: 0,
       },
     );
+    const scaleAdjustment = Math.log2(cameraScale);
+    const logicalOverviewZoom = overviewCamera
+      ? (overviewCamera.zoom ?? map.getZoom()) - scaleAdjustment
+      : map.getZoom() - scaleAdjustment;
     const followZoom = Math.max(
-      map.getMinZoom() + 0.4,
+      map.getMinZoom() + 0.4 - scaleAdjustment,
       Math.min(
-        map.getMaxZoom() - 0.2,
-        (overviewCamera?.zoom ?? map.getZoom()) + 1,
+        map.getMaxZoom() - 0.2 - scaleAdjustment,
+        logicalOverviewZoom + 1,
       ),
     );
 
     return createFollowCameraPath(routeSampler, {
       followZoom,
-      viewportWidth: previewWidth,
-      viewportHeight: previewHeight,
+      viewportWidth: logicalViewport.width,
+      viewportHeight: logicalViewport.height,
     });
   }, [
+    aspectRatio,
     apiKeys,
     basemapSource,
     mapReady,
@@ -180,7 +200,7 @@ export function useFollowCamera({
       const firstStation = followCameraPath.stations[0];
       map.jumpTo({
         center: [firstStation.center[0], firstStation.center[1]],
-        zoom: followCameraPath.zoom,
+        zoom: toRenderZoom(followCameraPath.zoom, previewWidth),
         bearing: FOLLOW_CAMERA_BEARING,
         pitch: rendering.pitch,
       });
@@ -198,7 +218,7 @@ export function useFollowCamera({
       followCameraTransitionUntilRef.current = performance.now() + 450;
       map.easeTo({
         center: centerLngLat,
-        zoom: followCameraPath.zoom,
+        zoom: toRenderZoom(followCameraPath.zoom, previewWidth),
         pitch: rendering.pitch,
         duration: 450,
         easing: easeOutCubic,
@@ -225,7 +245,7 @@ export function useFollowCamera({
     // 每个播放帧只更新一次镜头；缩放、朝向和姿态固定，由平滑中心线驱动运动。
     map.jumpTo({
       center: centerLngLat,
-      zoom: followCameraPath.zoom,
+      zoom: toRenderZoom(followCameraPath.zoom, previewWidth),
       bearing: FOLLOW_CAMERA_BEARING,
       pitch: rendering.pitch,
     });

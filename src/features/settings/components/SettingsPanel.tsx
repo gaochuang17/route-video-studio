@@ -143,10 +143,10 @@ export function SettingsPanel({
   const atmosphereMeta = getAtmosphereName(map.atmosphere);
   const cameraMeta = `${getViewModeName(map.viewMode)} · ${getCameraModeName(map.cameraMode)}`;
   const enabledPreviewCount = [
-    preview.showClouds,
-    preview.showNearbyCities,
     preview.smoothCameraElevation,
     preview.dwellCameraMotion,
+    preview.showClouds,
+    preview.showNearbyCities,
   ].filter(Boolean).length;
   const itineraryPauseSeconds = places.reduce(
     (total, place) => total + (place.pauseSeconds ?? 0),

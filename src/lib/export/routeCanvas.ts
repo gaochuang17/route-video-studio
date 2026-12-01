@@ -95,6 +95,25 @@ export function drawRouteAndVehicle(
     ? traveledPath
     : dashedTraveledPath;
 
+  if (
+    routeTheme.effects.glowEnabled &&
+    routeTheme.effects.glowWidth > 0
+  ) {
+    context.save();
+    context.filter = routeTheme.effects.glowBlur > 0
+      ? `blur(${routeTheme.effects.glowBlur * scaleFactor}px)`
+      : 'none';
+    context.lineWidth = routeTheme.effects.glowWidth * scaleFactor;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.strokeStyle = withAlpha(
+      routeTheme.effects.glowColor,
+      routeTheme.effects.glowOpacity,
+    );
+    context.stroke(new Path2D(traveledPath));
+    context.restore();
+  }
+
   if (!renderedTraveledPath) {
     return;
   }
