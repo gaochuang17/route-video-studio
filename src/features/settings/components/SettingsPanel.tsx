@@ -222,9 +222,7 @@ export function SettingsPanel({
 
             <SettingsGroup icon={Layers} title="底图" meta={sceneMeta}>
               <BasemapField
-                apiKeys={map.apiKeys}
                 basemapSource={map.basemapSource}
-                onApiKeyChange={actions.changeApiKey}
                 onBasemapSourceChange={(value) => {
                   actions.updateMapSettings({ basemapSource: value });
                 }}

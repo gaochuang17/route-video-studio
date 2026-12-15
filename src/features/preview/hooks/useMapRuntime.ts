@@ -3,7 +3,6 @@ import type { RefObject } from 'react';
 import maplibregl from 'maplibre-gl';
 import type {
   AspectRatio,
-  BasemapApiKeys,
   BasemapSource,
   ViewMode,
 } from '../../../types';
@@ -28,7 +27,6 @@ export const CHINA_OVERVIEW = {
 type UseMapRuntimeOptions = {
   containerRef: RefObject<HTMLDivElement | null>;
   basemapSource: BasemapSource;
-  apiKeys: BasemapApiKeys;
   viewMode: ViewMode;
   showBasemapLabels: boolean;
   aspectRatio: AspectRatio;
@@ -38,7 +36,6 @@ type UseMapRuntimeOptions = {
 export function useMapRuntime({
   containerRef,
   basemapSource,
-  apiKeys,
   viewMode,
   showBasemapLabels,
   aspectRatio,
@@ -67,7 +64,7 @@ export function useMapRuntime({
     }
 
     // 初始化只在挂载时读取当时的底图源；后续切换由 setStyle 处理，不重建地图。
-    const initialBasemap = resolveBasemapStyle(basemapSource, apiKeys);
+    const initialBasemap = resolveBasemapStyle(basemapSource);
     basemapMaxZoomRef.current = initialBasemap.maxZoom;
     appliedStyleSignatureRef.current = createStyleSignature(
       basemapSource,
@@ -119,7 +116,7 @@ export function useMapRuntime({
       }
     };
     const handleMapError = () => {
-      setBasemapError('底图加载失败，请检查 API Key 和网络。');
+      setBasemapError('底图加载失败，请检查网络。');
     };
     const pauseCameraControl = () => {
       cameraControlRef.current = false;
@@ -154,7 +151,7 @@ export function useMapRuntime({
   // 切换底图源时保留地图实例，仅替换样式；相机保持不动，覆盖层随 styledata 重新投影。
   useEffect(() => {
     const map = mapRef.current;
-    const resolved = resolveBasemapStyle(basemapSource, apiKeys);
+    const resolved = resolveBasemapStyle(basemapSource);
     const styleSignature = createStyleSignature(
       basemapSource,
       resolved.style,
@@ -194,7 +191,7 @@ export function useMapRuntime({
     }, 4000);
 
     return () => window.clearTimeout(loadingFallback);
-  }, [apiKeys, basemapSource, mapReady, viewMode]);
+  }, [basemapSource, mapReady, viewMode]);
 
   /**
    * 标注开关在样式加载完成后生效；切换矢量源时，新样式返回后会再应用一次。
@@ -206,7 +203,7 @@ export function useMapRuntime({
     if (
       !map ||
       !mapReady ||
-      !isVectorBasemap(basemapSource, apiKeys)
+      !isVectorBasemap(basemapSource)
     ) {
       return;
     }
@@ -214,7 +211,6 @@ export function useMapRuntime({
     applyBasemapLabelVisibility(map, showBasemapLabels);
   }, [
     basemapSource,
-    apiKeys,
     mapReady,
     mapVersion,
     showBasemapLabels,

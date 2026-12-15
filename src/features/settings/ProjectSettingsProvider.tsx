@@ -2,16 +2,11 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { loadStoredApiKeys, storeApiKeys } from '../../lib/apiKeys';
-import {
-  DEFAULT_BASEMAP_SOURCE,
-  getApiKeyProvider,
-} from '../../lib/basemaps';
+import { DEFAULT_BASEMAP_SOURCE } from '../../lib/basemaps';
 import { DEFAULT_ASPECT_RATIO, DEFAULT_RESOLUTION_TIER } from '../../lib/outputFormats';
 import { DEFAULT_ATMOSPHERE, DEFAULT_VIEW_MODE, QUICK_PRESET_OPTIONS } from '../../lib/videoStyles';
 import { DEFAULT_CAMERA_MODE } from '../../lib/cameraModes';
@@ -19,7 +14,6 @@ import { DEFAULT_MARKER_STYLE } from '../../graphics/StopMarker';
 import { DEFAULT_VEHICLE_ICON } from '../../graphics/VehicleMarker';
 import type { QuickPreset } from '../../types';
 import type { CameraZoomKeyframe } from '../../lib/timeline';
-import type { BasemapApiKeyProvider } from '../../types';
 import type {
   ProjectSettings,
   ProjectSettingsController,
@@ -37,7 +31,6 @@ const INITIAL_SETTINGS: ProjectSettings = {
   },
   map: {
     basemapSource: DEFAULT_BASEMAP_SOURCE,
-    apiKeys: loadStoredApiKeys(),
     atmosphere: DEFAULT_ATMOSPHERE,
     viewMode: DEFAULT_VIEW_MODE,
     cameraMode: DEFAULT_CAMERA_MODE,
@@ -77,7 +70,7 @@ export function ProjectSettingsProvider({ children }: {
   }, []);
 
   const updateMapSettings = useCallback(
-    (patch: Partial<Omit<ProjectSettings['map'], 'apiKeys'>>) => {
+    (patch: Partial<ProjectSettings['map']>) => {
       setSettings((current) => ({
         ...current,
         map: { ...current.map, ...patch },
@@ -185,37 +178,6 @@ export function ProjectSettingsProvider({ children }: {
     [],
   );
 
-  const changeApiKey = useCallback(
-    (provider: BasemapApiKeyProvider, value: string) => {
-      const trimmed = value.trim();
-
-      setSettings((current) => {
-        const nextApiKeys = { ...current.map.apiKeys };
-
-        if (trimmed) {
-          nextApiKeys[provider] = trimmed;
-        } else {
-          delete nextApiKeys[provider];
-        }
-
-        const shouldResetBasemap =
-          getApiKeyProvider(current.map.basemapSource) === provider && !trimmed;
-
-        return {
-          ...current,
-          map: {
-            ...current.map,
-            apiKeys: nextApiKeys,
-            basemapSource: shouldResetBasemap
-              ? DEFAULT_BASEMAP_SOURCE
-              : current.map.basemapSource,
-          },
-        };
-      });
-    },
-    [],
-  );
-
   const changeQuickPreset = useCallback((preset: QuickPreset) => {
     const option = QUICK_PRESET_OPTIONS.find((item) => item.id === preset);
 
@@ -234,10 +196,6 @@ export function ProjectSettingsProvider({ children }: {
     }));
   }, []);
 
-  useEffect(() => {
-    storeApiKeys(settings.map.apiKeys);
-  }, [settings.map.apiKeys]);
-
   const actions = useMemo(
     () => ({
       updateOutput,
@@ -248,11 +206,9 @@ export function ProjectSettingsProvider({ children }: {
       updateTimelineTiming,
       updateLabelAppearance,
       updateRouteAppearance,
-      changeApiKey,
       changeQuickPreset,
     }),
     [
-      changeApiKey,
       changeQuickPreset,
       updateLabelAppearance,
       updateMapSettings,

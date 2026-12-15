@@ -2,11 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Download, Film, Loader2, X } from 'lucide-react';
 import type {
   AspectRatio,
-  BasemapApiKeys,
-  BasemapSource,
   ResolutionTier,
 } from '../../../types';
-import { getApiKeyProvider } from '../../../lib/basemaps';
 import type { ExportSettings } from '../../../lib/exportConfig';
 import {
   EXPORT_FPS_OPTIONS,
@@ -28,8 +25,6 @@ type ExportDialogProps = {
   cameraMode: 'overview' | 'follow' | 'cinematic';
   aspectRatio: AspectRatio;
   resolutionTier: ResolutionTier;
-  basemapSource: BasemapSource;
-  apiKeys: BasemapApiKeys;
   exportSettings: ExportSettings;
   progress: ExportProgress;
   onSettingsChange: (settings: ExportSettings) => void;
@@ -72,8 +67,6 @@ export function ExportDialog({
   cameraMode,
   aspectRatio,
   resolutionTier,
-  basemapSource,
-  apiKeys,
   exportSettings,
   progress,
   onSettingsChange,
@@ -144,8 +137,6 @@ export function ExportDialog({
   const selectedFormat = EXPORT_FORMAT_OPTIONS.find(
     (option) => option.id === exportSettings.format,
   );
-  const apiKeyProvider = getApiKeyProvider(basemapSource);
-  const missingApiKey = Boolean(apiKeyProvider && !apiKeys[apiKeyProvider]?.trim());
   const unsupportedReason =
     capability && !capability.webCodecsSupported
       ? capability.reason
@@ -330,13 +321,6 @@ export function ExportDialog({
             <p className={styles.warning}>
               <AlertTriangle size={15} />
               {unsupportedReason}
-            </p>
-          ) : null}
-
-          {missingApiKey ? (
-            <p className={styles.warning}>
-              <AlertTriangle size={15} />
-              当前底图需要 API Key；请先在左侧填写，否则导出画面可能没有底图内容。
             </p>
           ) : null}
 

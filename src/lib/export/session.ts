@@ -83,7 +83,7 @@ export async function createExportMap(
   document.body.appendChild(stage);
 
   let map: maplibregl.Map | undefined;
-  const resolved = resolveBasemapStyle(snapshot.basemapSource, snapshot.apiKeys);
+  const resolved = resolveBasemapStyle(snapshot.basemapSource);
 
   try {
     map = new maplibregl.Map({
