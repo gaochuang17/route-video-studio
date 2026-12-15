@@ -94,15 +94,12 @@ function AppShell() {
   );
   const stageRatio = getAspectRatioOption(output.aspectRatio).ratio;
   const attribution = useMemo(() => {
-    const basemapAttribution = resolveBasemapStyle(
-      map.basemapSource,
-      map.apiKeys,
-    ).attribution;
+    const basemapAttribution = resolveBasemapStyle(map.basemapSource).attribution;
 
     return map.viewMode === 'flat'
       ? basemapAttribution
       : `${basemapAttribution} · ${ROUTE_TERRAIN_ATTRIBUTION}`;
-  }, [map.apiKeys, map.basemapSource, map.viewMode]);
+  }, [map.basemapSource, map.viewMode]);
 
   const handlePlaybackChange = useCallback((info: RoutePlaybackInfo) => {
     setPlayback(info);
@@ -127,7 +124,6 @@ function AppShell() {
       labelAppearance: visual.labelAppearance,
       vehicleIcon: visual.vehicleIcon,
       basemapSource: map.basemapSource,
-      apiKeys: map.apiKeys,
       atmosphere: map.atmosphere,
       viewMode: map.viewMode,
       cameraMode: map.cameraMode,
@@ -177,7 +173,6 @@ function AppShell() {
           aspectRatio={output.aspectRatio}
           resolutionTier={output.resolutionTier}
           basemapSource={map.basemapSource}
-          apiKeys={map.apiKeys}
           markerStyle={visual.markerStyle}
           labelAppearance={visual.labelAppearance}
           vehicleIcon={visual.vehicleIcon}
@@ -248,8 +243,6 @@ function AppShell() {
         cameraMode={map.cameraMode}
         aspectRatio={output.aspectRatio}
         resolutionTier={output.resolutionTier}
-        basemapSource={map.basemapSource}
-        apiKeys={map.apiKeys}
         exportSettings={exportController.settings}
         progress={exportController.progress}
         onSettingsChange={exportController.setSettings}

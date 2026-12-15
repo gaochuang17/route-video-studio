@@ -35,8 +35,7 @@
 
 ### 地图与视觉
 
-- 提供 47 个底图源，按卫星影像、地形地貌、矢量街道、栅格街道和特色风格分组；商业源在对应分组中按 API Key 可用性解锁。
-- 商业底图支持 MapTiler、Stadia、Mapbox 和 Thunderforest；API Key 只保存在当前浏览器 localStorage。
+- 提供 29 个免费底图源，按卫星影像、地形地貌、矢量街道、栅格街道和特色风格分组。
 - 默认 Esri 卫星画面由影像、山影和交通路网三层栅格叠加而成。
 - 快速预设以紧凑 chips 展示经典导航、纪录片路线、暗夜光轨、极简制图和旅行日志；手动修改后自动显示为自定义组合。
 - 氛围滤镜包含原色、冷静制图、暗夜、暖纸和极简灰。
@@ -159,7 +158,7 @@ src/
 结构约定：
 
 - 行程、设置、预览、视觉编辑和导出各自拥有独立的 feature 目录；可复用状态逻辑优先放在 `useXxx` Hook 中。
-- `ProjectSettingsProvider` 集中管理输出、底图/API Key、视觉和预览选项；`App` 负责组装 Provider、设置面板、预览和导出弹窗。
+- `ProjectSettingsProvider` 集中管理输出、底图、视觉和预览选项；`App` 负责组装 Provider、设置面板、预览和导出弹窗。
 - 地点搜索和路线请求放在 `features/itinerary/services`，组件和 Hook 不直接拼接第三方 API URL。
 - 纯几何计算放在 `lib/geo`，纯相机策略放在 `lib/camera`，预览 Hook 只做生命周期、状态同步和 React 编排。
 - 导出渲染器放在 `lib/export`，通过确定性相机路径和离屏 Canvas 复用预览视觉，而不是依赖实时预览 DOM。
@@ -212,15 +211,12 @@ npm run preview
 - 驾车路线：OSRM 公共服务。
 - 免费底图：Esri、OpenStreetMap、OpenFreeMap、VersaTiles、CARTO、Wikimedia、OpenTopoMap、CyclOSM、HOT OSM 等。
 - 3D 高程：AWS Open Data Terrarium DEM。
-- 商业底图：MapTiler、Stadia、Mapbox、Thunderforest，需要用户自行配置 API Key。
-
 这些公共服务存在频率限制、可用性、配额和跨域策略变化的风险。正式产品化前应替换为可配置的自有服务或代理，并补充配额控制、缓存和鉴权。
 
 ## 当前限制
 
-- 行程、输出、视觉和预览设置都没有持久化；刷新页面后地点列表和设置会恢复默认值，仅 API Key 保留在 localStorage。
+- 行程、输出、视觉和预览设置都没有持久化；刷新页面后地点列表和设置会恢复默认值。
 - 手动分段模式下总时长由分段推导，可以超过输出设置中的目标时长。
-- API Key 明确保存在浏览器 localStorage 中，未做加密；生产环境应改用服务端代理保管凭据。
 - 公共 OSRM 或 Nominatim 不可用时，搜索和路线请求可能失败；路线请求失败会降级为直线连接。
 - 路线请求严格按坐标顺序生成，不会重新排列地点。
 - 视频导出依赖浏览器编码能力和显卡/内存表现，21:9 4K 等高分辨率组合在部分设备上可能不可用。

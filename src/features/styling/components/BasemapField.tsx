@@ -1,16 +1,10 @@
-import type {
-  BasemapApiKeyProvider,
-  BasemapApiKeys,
-  BasemapSource,
-} from '../../../types';
+import type { BasemapSource } from '../../../types';
 import {
   BASEMAP_CATEGORY_NAMES,
   BASEMAP_SOURCE_OPTIONS,
   type BasemapCategory,
 } from '../../../lib/basemaps';
-import { isBasemapLocked } from '../../../lib/basemaps';
 import { isVectorBasemap } from '../../../lib/mapStyle';
-import { ApiKeySettings } from './ApiKeySettings';
 import styles from './settingsControls.module.css';
 
 const BASEMAP_CATEGORY_ORDER: BasemapCategory[] = [
@@ -30,34 +24,21 @@ const BASEMAP_GROUPS = BASEMAP_CATEGORY_ORDER.map((category) => ({
 
 type BasemapFieldProps = {
   basemapSource: BasemapSource;
-  apiKeys: BasemapApiKeys;
   showBasemapLabels: boolean;
-  onApiKeyChange: (
-    provider: BasemapApiKeyProvider,
-    value: string,
-  ) => void;
   onBasemapSourceChange: (value: BasemapSource) => void;
   onShowBasemapLabelsChange: (value: boolean) => void;
 };
 
 export function BasemapField({
   basemapSource,
-  apiKeys,
   showBasemapLabels,
-  onApiKeyChange,
   onBasemapSourceChange,
   onShowBasemapLabelsChange,
 }: BasemapFieldProps) {
   const selectedBasemap = BASEMAP_SOURCE_OPTIONS.find(
     (option) => option.id === basemapSource,
   );
-  const supportsBasemapLabelToggle = isVectorBasemap(
-    basemapSource,
-    apiKeys,
-  );
-  const activeApiKeyProvider = selectedBasemap?.apiKeyProvider ?? null;
-  const activeBasemapLocked =
-    Boolean(activeApiKeyProvider) && isBasemapLocked(basemapSource, apiKeys);
+  const supportsBasemapLabelToggle = isVectorBasemap(basemapSource);
 
   return (
     <div className={styles.field}>
@@ -74,27 +55,17 @@ export function BasemapField({
             key={group.category}
             label={BASEMAP_CATEGORY_NAMES[group.category]}
           >
-            {group.options.map((option) => {
-              const locked = isBasemapLocked(option.id, apiKeys);
-
-              return (
-                <option key={option.id} value={option.id} disabled={locked}>
-                  {locked ? `${option.name}（需 Key）` : option.name}
-                </option>
-              );
-            })}
+            {group.options.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
           </optgroup>
         ))}
       </select>
       <small className={styles.fieldHint}>
         决定地图内容；当前数据来源：{selectedBasemap?.attribution ?? ''}。
       </small>
-      <ApiKeySettings apiKeys={apiKeys} onApiKeyChange={onApiKeyChange} />
-      {activeBasemapLocked ? (
-        <p className={styles.formError}>
-          当前底图缺少 {selectedBasemap?.name} 所需的密钥，已回退到卫星底图。
-        </p>
-      ) : null}
       <label
         className={styles.toggle}
         title={

@@ -1,7 +1,6 @@
 import type {
   AspectRatio,
   Atmosphere,
-  BasemapApiKeys,
   BasemapSource,
   CameraMode,
   LabelAppearance,
@@ -18,7 +17,6 @@ import type {
   CameraZoomKeyframe,
   TimelineTimingMode,
 } from '../../lib/timeline';
-import type { BasemapApiKeyProvider } from '../../types';
 
 export type OutputSettings = {
   durationSeconds: number;
@@ -28,7 +26,6 @@ export type OutputSettings = {
 
 export type MapSettings = {
   basemapSource: BasemapSource;
-  apiKeys: BasemapApiKeys;
   atmosphere: Atmosphere;
   viewMode: ViewMode;
   cameraMode: CameraMode;
@@ -67,9 +64,7 @@ export type ProjectSettings = {
 
 export type ProjectSettingsActions = {
   updateOutput: (patch: Partial<OutputSettings>) => void;
-  updateMapSettings: (
-    patch: Partial<Omit<MapSettings, 'apiKeys'>>,
-  ) => void;
+  updateMapSettings: (patch: Partial<MapSettings>) => void;
   updateVisualSettings: (
     patch: Partial<Omit<VisualSettings, 'labelAppearance' | 'routeAppearance'>>,
   ) => void;
@@ -81,7 +76,6 @@ export type ProjectSettingsActions = {
   >>) => void;
   updateLabelAppearance: (patch: Partial<LabelAppearance>) => void;
   updateRouteAppearance: (patch: RouteAppearanceOverride) => void;
-  changeApiKey: (provider: BasemapApiKeyProvider, value: string) => void;
   changeQuickPreset: (preset: QuickPreset) => void;
 };
 

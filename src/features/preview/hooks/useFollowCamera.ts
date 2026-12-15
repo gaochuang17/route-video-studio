@@ -19,7 +19,6 @@ import {
   toRenderZoom,
 } from '../../../lib/camera/renderScale';
 import type {
-  BasemapApiKeys,
   BasemapSource,
   CameraMode,
   RouteLine,
@@ -40,7 +39,6 @@ type UseFollowCameraOptions = {
   followCameraReadyRef: { current: boolean };
   followCameraTransitionUntilRef: { current: number };
   smoothedElevationRef: { current: number[] | null };
-  apiKeys: BasemapApiKeys;
   basemapSource: BasemapSource;
   mapReady: boolean;
   routeLine: RouteLine | null;
@@ -64,7 +62,6 @@ export function useFollowCamera({
   followCameraReadyRef,
   followCameraTransitionUntilRef,
   smoothedElevationRef,
-  apiKeys,
   basemapSource,
   mapReady,
   routeLine,
@@ -134,7 +131,6 @@ export function useFollowCamera({
     });
   }, [
     aspectRatio,
-    apiKeys,
     basemapSource,
     mapReady,
     overviewCities,

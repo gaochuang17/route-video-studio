@@ -1,7 +1,6 @@
 import type { Feature, LineString } from 'geojson';
 import type {
   Atmosphere,
-  BasemapApiKeys,
   BasemapSource,
   CameraMode,
   LabelAppearance,
@@ -30,7 +29,6 @@ export type ExportSnapshot = {
   labelAppearance: Partial<LabelAppearance>;
   vehicleIcon: VehicleIcon;
   basemapSource: BasemapSource;
-  apiKeys: BasemapApiKeys;
   atmosphere: Atmosphere;
   viewMode: ViewMode;
   cameraMode: CameraMode;

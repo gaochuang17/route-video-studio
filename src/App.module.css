@@ -6,7 +6,7 @@
   grid-template-rows: minmax(0, 1fr) var(--console-height) auto;
   grid-template-areas:
     'manifest preview dock'
-    'console console console'
+    'manifest console console'
     'statusBar statusBar statusBar';
   gap: 10px;
   padding: 10px;

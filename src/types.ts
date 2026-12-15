@@ -81,14 +81,7 @@ export type QuickPreset =
   | 'minimal'
   | 'journal';
 
-export type BasemapApiKeyProvider = 'maptiler' | 'stadia' | 'mapbox' | 'thunderforest';
-
-export type BasemapApiKeys = Partial<Record<BasemapApiKeyProvider, string>>;
-
-/**
- * 底图源决定地图内容本身（卫星 / 矢量 / 地形等）。
- * 商业源通过 provider 元数据关联本机保存的 API key。
- */
+/** 底图源决定地图内容本身（卫星 / 矢量 / 地形等）。 */
 export type BasemapSource =
   // 卫星影像
   | 'esri-imagery'
@@ -119,26 +112,7 @@ export type BasemapSource =
   | 'cyclosm'
   | 'hot-osm'
   | 'esri-ocean'
-  | 'esri-natgeo'
-  // 需要 API key 的商业源
-  | 'maptiler-satellite'
-  | 'maptiler-basic'
-  | 'maptiler-streets'
-  | 'maptiler-topo'
-  | 'stadia-satellite'
-  | 'stadia-alidade'
-  | 'stadia-alidade-dark'
-  | 'stadia-outdoors'
-  | 'stadia-osm-bright'
-  | 'mapbox-satellite'
-  | 'mapbox-satellite-streets'
-  | 'mapbox-streets'
-  | 'mapbox-outdoors'
-  | 'mapbox-dark'
-  | 'thunderforest-outdoors'
-  | 'thunderforest-landscape'
-  | 'thunderforest-transport-dark'
-  | 'thunderforest-neighbourhood';
+  | 'esri-natgeo';
 
 /** 氛围滤镜在任意底图之上叠加调色，只影响观感不改变路线数据。 */
 export type Atmosphere = 'original' | 'cool' | 'night' | 'paper' | 'slate';

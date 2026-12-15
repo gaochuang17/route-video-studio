@@ -1,10 +1,8 @@
 import type { Map as MaplibreMap, StyleSpecification } from 'maplibre-gl';
 import type { RasterDEMSourceSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { BasemapSource } from '../types';
-import type { BasemapApiKeys } from '../types';
 import type { ViewMode } from '../types';
 import { BASEMAP_SOURCE_OPTIONS } from './basemaps';
-import { getApiKeyProvider } from './basemaps';
 
 export type ResolvedBasemap = {
   /** 栅格源使用样式对象；矢量源直接引用服务的样式 JSON 地址。 */
@@ -415,62 +413,6 @@ const VECTOR_STYLE_URLS: Partial<Record<BasemapSource, string>> = {
   'versatiles-neutrino': 'https://tiles.versatiles.org/styles/neutrino/style.json',
 };
 
-type StyleFactory = (apiKey: string) => string;
-
-const PREMIUM_VECTOR_STYLES: Partial<
-  Record<BasemapSource, StyleFactory>
-> = {
-  'maptiler-satellite': (key) =>
-    `https://api.maptiler.com/maps/satellite-v2/style.json?key=${encodeURIComponent(key)}`,
-  'maptiler-basic': (key) =>
-    `https://api.maptiler.com/maps/basic-v2/style.json?key=${encodeURIComponent(key)}`,
-  'maptiler-streets': (key) =>
-    `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(key)}`,
-  'maptiler-topo': (key) =>
-    `https://api.maptiler.com/maps/topo-v2/style.json?key=${encodeURIComponent(key)}`,
-  'stadia-alidade': (key) =>
-    `https://tiles.stadiamaps.com/styles/alidade_smooth.json?api_key=${encodeURIComponent(key)}`,
-  'stadia-alidade-dark': (key) =>
-    `https://tiles.stadiamaps.com/styles/alidade_smooth_dark.json?api_key=${encodeURIComponent(key)}`,
-  'stadia-outdoors': (key) =>
-    `https://tiles.stadiamaps.com/styles/outdoors.json?api_key=${encodeURIComponent(key)}`,
-  'stadia-osm-bright': (key) =>
-    `https://tiles.stadiamaps.com/styles/osm_bright.json?api_key=${encodeURIComponent(key)}`,
-  'mapbox-satellite': (key) =>
-    `https://api.mapbox.com/styles/v1/mapbox/satellite-v9?access_token=${encodeURIComponent(key)}`,
-  'mapbox-satellite-streets': (key) =>
-    `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12?access_token=${encodeURIComponent(key)}`,
-  'mapbox-streets': (key) =>
-    `https://api.mapbox.com/styles/v1/mapbox/streets-v12?access_token=${encodeURIComponent(key)}`,
-  'mapbox-outdoors': (key) =>
-    `https://api.mapbox.com/styles/v1/mapbox/outdoors-v12?access_token=${encodeURIComponent(key)}`,
-  'mapbox-dark': (key) =>
-    `https://api.mapbox.com/styles/v1/mapbox/dark-v11?access_token=${encodeURIComponent(key)}`,
-};
-
-const PREMIUM_RASTER_STYLES: Partial<
-  Record<BasemapSource, StyleFactory>
-> = {
-  'stadia-satellite': (key) =>
-    `https://tiles.stadiamaps.com/tiles/satellite/{z}/{x}/{y}.jpg?api_key=${encodeURIComponent(key)}`,
-  'thunderforest-outdoors': (key) =>
-    `https://api.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=${encodeURIComponent(key)}`,
-  'thunderforest-landscape': (key) =>
-    `https://api.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=${encodeURIComponent(key)}`,
-  'thunderforest-transport-dark': (key) =>
-    `https://api.thunderforest.com/transport-dark/{z}/{x}/{y}.png?apikey=${encodeURIComponent(key)}`,
-  'thunderforest-neighbourhood': (key) =>
-    `https://api.thunderforest.com/neighbourhood/{z}/{x}/{y}.png?apikey=${encodeURIComponent(key)}`,
-};
-
-const PREMIUM_RASTER_TILE_MAXZOOM: Partial<Record<BasemapSource, number>> = {
-  'stadia-satellite': 19,
-  'thunderforest-outdoors': 22,
-  'thunderforest-landscape': 22,
-  'thunderforest-transport-dark': 22,
-  'thunderforest-neighbourhood': 22,
-};
-
 function getAttribution(source: BasemapSource) {
   return (
     BASEMAP_SOURCE_OPTIONS.find((option) => option.id === source)?.attribution ??
@@ -480,7 +422,6 @@ function getAttribution(source: BasemapSource) {
 
 export function resolveBasemapStyle(
   source: BasemapSource,
-  apiKeys: BasemapApiKeys = {},
 ): ResolvedBasemap {
   const raster = RASTER_STYLES[source];
 
@@ -493,37 +434,6 @@ export function resolveBasemapStyle(
   if (vectorUrl) {
     // 矢量瓦片按几何渲染，深层缩放不会像素化，所以放宽到引擎上限。
     return { style: vectorUrl, maxZoom: 22, attribution: getAttribution(source) };
-  }
-
-  const premiumVectorFactory = PREMIUM_VECTOR_STYLES[source];
-  const premiumRasterFactory = PREMIUM_RASTER_STYLES[source];
-  const provider = getApiKeyProvider(source);
-  const apiKey = provider ? apiKeys[provider]?.trim() ?? '' : '';
-  const sourceOption = BASEMAP_SOURCE_OPTIONS.find(
-    (option) => option.id === source,
-  );
-
-  if (provider && apiKey && sourceOption && premiumVectorFactory) {
-    return {
-      style: premiumVectorFactory(apiKey),
-      maxZoom: sourceOption.maxZoom,
-      attribution: sourceOption.attribution,
-    };
-  }
-
-  if (provider && apiKey && sourceOption && premiumRasterFactory) {
-    return {
-      style: createRasterStyle(
-        {
-          tiles: [premiumRasterFactory(apiKey)],
-          tileSize: 256,
-          maxzoom: PREMIUM_RASTER_TILE_MAXZOOM[source] ?? 20,
-        },
-        sourceOption.attribution,
-      ),
-      maxZoom: sourceOption.maxZoom,
-      attribution: sourceOption.attribution,
-    };
   }
 
   return {
@@ -539,9 +449,8 @@ export function resolveBasemapStyle(
  */
 export function isVectorBasemap(
   source: BasemapSource,
-  apiKeys: BasemapApiKeys = {},
 ) {
-  return typeof resolveBasemapStyle(source, apiKeys).style === 'string';
+  return typeof resolveBasemapStyle(source).style === 'string';
 }
 
 /** 只调整矢量样式中的 symbol 图层；几何底图和自定义 SVG 路线不受影响。 */

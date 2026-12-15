@@ -39,7 +39,6 @@ import { isVectorBasemap } from '../../../lib/mapStyle';
 import type {
   Atmosphere,
   AspectRatio,
-  BasemapApiKeys,
   BasemapSource,
   LabelAppearance,
   MarkerStyle,
@@ -70,7 +69,6 @@ type RoutePreviewProps = {
   labelAppearance: Partial<LabelAppearance>;
   vehicleIcon: VehicleIcon;
   basemapSource: BasemapSource;
-  apiKeys: BasemapApiKeys;
   atmosphere: Atmosphere;
   viewMode: ViewMode;
   cameraMode: CameraMode;
@@ -123,7 +121,6 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
   labelAppearance,
   vehicleIcon,
   basemapSource,
-  apiKeys,
   atmosphere,
   viewMode,
   cameraMode,
@@ -163,7 +160,6 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
     previewSize,
     styleLoading,
   } = useMapRuntime({
-    apiKeys,
     aspectRatio,
     basemapSource,
     containerRef,
@@ -331,7 +327,6 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
   });
 
   useFollowCamera({
-    apiKeys,
     basemapSource,
     cameraControlRef,
     cameraMode,
@@ -501,7 +496,7 @@ export const RoutePreview = forwardRef<RoutePreviewHandle, RoutePreviewProps>(
               className="preview-stage"
               data-basemap-source={basemapSource}
               data-basemap-kind={
-                isVectorBasemap(basemapSource, apiKeys) ? 'vector' : 'raster'
+                isVectorBasemap(basemapSource) ? 'vector' : 'raster'
               }
               data-atmosphere={atmosphere}
               data-view-mode={viewMode}
